@@ -1,4 +1,4 @@
-import { 
+import {
   type User, type InsertUser,
   type LifeArea, type InsertLifeArea,
   type Goal, type InsertGoal,
@@ -137,7 +137,7 @@ export class MemStorage implements IStorage {
         color: "blue",
       },
       {
-        title: "Growth Opportunity", 
+        title: "Growth Opportunity",
         content: "You've been consistent with health goals. Consider setting a stretch goal to maintain momentum.",
         type: "growth",
         icon: "chart-line",
@@ -193,9 +193,9 @@ export class MemStorage implements IStorage {
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
-    const user: User = { 
-      ...insertUser, 
-      id, 
+    const user: User = {
+      ...insertUser,
+      id,
       streak: 0,
       goalsCompletedThisMonth: 0,
       createdAt: new Date(),

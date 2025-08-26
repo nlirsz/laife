@@ -8,6 +8,7 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  password: text("password"), // Optional for OAuth users
   streak: integer("streak").default(0),
   goalsCompletedThisMonth: integer("goals_completed_this_month").default(0),
   // API Tokens

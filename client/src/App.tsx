@@ -69,10 +69,39 @@ function App() {
 }
 
 function AuthWrapper() {
+  // Check for stored token first
+  const token = localStorage.getItem('token');
+  const storedUser = localStorage.getItem('user');
+
   const { data: user, isLoading, error } = useQuery({
-    queryKey: ["/auth/user"],
+    queryKey: ["/api/user"],
     retry: false,
+    enabled: !token, // Only fetch if no token stored
+    queryFn: async () => {
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch('/api/user', { headers });
+      if (!response.ok) {
+        throw new Error('Not authenticated');
+      }
+      return response.json();
+    }
   });
+
+  // If we have a token and stored user, use them
+  if (token && storedUser) {
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      return <AuthenticatedApp />;
+    } catch {
+      // Clear invalid stored data
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+    }
+  }
 
   if (isLoading) {
     return (
