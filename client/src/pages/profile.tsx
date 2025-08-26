@@ -14,6 +14,7 @@ import {
   Share
 } from "lucide-react";
 import { User, Goal } from "@shared/schema";
+import { motion } from "framer-motion";
 
 export default function Profile() {
   const { data: user, isLoading: userLoading } = useQuery<User>({
@@ -80,43 +81,44 @@ export default function Profile() {
   const unlockedAchievements = achievements.filter(a => a.unlocked);
 
   return (
-    <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
-      <div className="mb-8">
-        <div className="flex items-center space-x-3 mb-6">
-          <UserIcon className="h-8 w-8 text-primary-500" />
-          <div>
-            <h1 className="text-3xl font-bold text-slate-800">Profile</h1>
-            <p className="text-slate-600 mt-1">Your personal growth dashboard</p>
-          </div>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8 text-center"
+        >
+          <h1 className="text-4xl font-light text-white mb-2">Your Legacy</h1>
+          <p className="text-slate-300 text-lg">The archaeologist behind the discoveries</p>
+        </motion.div>
 
         {/* Profile Header */}
-        <Card className="mb-8">
+        <Card className="mb-8 bg-white/10 backdrop-blur-md border-white/20">
           <CardContent className="p-6">
             <div className="flex items-center space-x-6">
               <Avatar className="h-20 w-20">
-                <AvatarFallback className="text-2xl bg-gradient-to-r from-primary-500 to-purple-500 text-white">
+                <AvatarFallback className="text-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white">
                   {user.name.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
-                <h2 className="text-2xl font-bold text-slate-800" data-testid="text-user-name">
+                <h2 className="text-2xl font-light text-white" data-testid="text-user-name">
                   {user.name}
                 </h2>
-                <p className="text-slate-600" data-testid="text-user-email">
+                <p className="text-slate-300" data-testid="text-user-email">
                   {user.email}
                 </p>
                 <div className="flex items-center space-x-4 mt-3">
                   <div className="flex items-center space-x-2">
-                    <Flame className="h-4 w-4 text-orange-500" />
-                    <span className="text-sm font-medium" data-testid="text-user-streak">
-                      {user.streak} day streak
+                    <Flame className="h-4 w-4 text-orange-400" />
+                    <span className="text-sm font-medium text-white" data-testid="text-user-streak">
+                      {user.streak || 0} day streak
                     </span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Trophy className="h-4 w-4 text-yellow-500" />
-                    <span className="text-sm font-medium" data-testid="text-goals-completed">
-                      {user.goalsCompletedThisMonth} goals this month
+                    <Trophy className="h-4 w-4 text-yellow-400" />
+                    <span className="text-sm font-medium text-white" data-testid="text-goals-completed">
+                      {user.goalsCompletedThisMonth || 0} goals this month
                     </span>
                   </div>
                 </div>

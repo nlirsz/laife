@@ -199,9 +199,12 @@ export class MemStorage implements IStorage {
 
   async createLifeArea(insertLifeArea: InsertLifeArea): Promise<LifeArea> {
     const id = randomUUID();
-    const lifeArea: LifeArea = { 
-      ...insertLifeArea, 
+    const lifeArea: LifeArea = {
+      ...insertLifeArea,
       id,
+      score: insertLifeArea.score ?? 0,
+      weeklyChange: insertLifeArea.weeklyChange ?? 0,
+      activeGoals: insertLifeArea.activeGoals ?? 0,
       lastUpdated: new Date()
     };
     this.lifeAreas.set(id, lifeArea);
@@ -227,9 +230,15 @@ export class MemStorage implements IStorage {
 
   async createGoal(insertGoal: InsertGoal): Promise<Goal> {
     const id = randomUUID();
-    const goal: Goal = { 
-      ...insertGoal, 
+    const goal: Goal = {
+      ...insertGoal,
       id,
+      description: insertGoal.description ?? null,
+      status: insertGoal.status ?? 'active',
+      targetValue: insertGoal.targetValue ?? null,
+      currentValue: insertGoal.currentValue ?? 0,
+      unit: insertGoal.unit ?? null,
+      dueDate: insertGoal.dueDate ?? null,
       createdAt: new Date(),
       completedAt: null
     };
@@ -261,9 +270,12 @@ export class MemStorage implements IStorage {
 
   async createJournalEntry(insertEntry: InsertJournalEntry): Promise<JournalEntry> {
     const id = randomUUID();
-    const entry: JournalEntry = { 
-      ...insertEntry, 
+    const entry: JournalEntry = {
+      ...insertEntry,
       id,
+      mood: insertEntry.mood ?? null,
+      tags: insertEntry.tags ?? null,
+      isPrivate: insertEntry.isPrivate ?? true,
       createdAt: new Date()
     };
     this.journalEntries.set(id, entry);
@@ -287,9 +299,13 @@ export class MemStorage implements IStorage {
 
   async createProgressEntry(insertEntry: InsertProgressEntry): Promise<ProgressEntry> {
     const id = randomUUID();
-    const entry: ProgressEntry = { 
-      ...insertEntry, 
+    const entry: ProgressEntry = {
+      ...insertEntry,
       id,
+      description: insertEntry.description ?? null,
+      value: insertEntry.value ?? null,
+      lifeAreaId: insertEntry.lifeAreaId ?? null,
+      goalId: insertEntry.goalId ?? null,
       createdAt: new Date()
     };
     this.progressEntries.set(id, entry);
@@ -305,9 +321,10 @@ export class MemStorage implements IStorage {
 
   async createInsight(insertInsight: InsertInsight): Promise<Insight> {
     const id = randomUUID();
-    const insight: Insight = { 
-      ...insertInsight, 
+    const insight: Insight = {
+      ...insertInsight,
       id,
+      isShared: insertInsight.isShared ?? false,
       createdAt: new Date()
     };
     this.insights.set(id, insight);
@@ -323,9 +340,11 @@ export class MemStorage implements IStorage {
 
   async createTodayTask(insertTask: InsertTodayTask): Promise<TodayTask> {
     const id = randomUUID();
-    const task: TodayTask = { 
-      ...insertTask, 
+    const task: TodayTask = {
+      ...insertTask,
       id,
+      completed: insertTask.completed ?? false,
+      lifeAreaId: insertTask.lifeAreaId ?? null,
       createdAt: new Date()
     };
     this.todayTasks.set(id, task);

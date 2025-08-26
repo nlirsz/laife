@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Target, PenTool, Lightbulb, User } from "lucide-react";
+import { Stars, Scroll, Network, Clock, User } from "lucide-react";
 
 export default function BottomNav() {
   const [location] = useLocation();
@@ -7,27 +7,27 @@ export default function BottomNav() {
   const navItems = [
     { 
       href: "/", 
-      icon: Home, 
-      label: "Dashboard",
-      testId: "nav-dashboard"
+      icon: Stars, 
+      label: "Constellation",
+      testId: "nav-constellation"
     },
     { 
-      href: "/goals", 
-      icon: Target, 
-      label: "Goals",
-      testId: "nav-goals"
+      href: "/lifeline", 
+      icon: Scroll, 
+      label: "Life Line",
+      testId: "nav-lifeline"
     },
     { 
-      href: "/journal", 
-      icon: PenTool, 
-      label: "Journal",
-      testId: "nav-journal"
+      href: "/matrix", 
+      icon: Network, 
+      label: "Matrix",
+      testId: "nav-matrix"
     },
     { 
-      href: "/insights", 
-      icon: Lightbulb, 
-      label: "Insights",
-      testId: "nav-insights"
+      href: "/capsules", 
+      icon: Clock, 
+      label: "Capsules",
+      testId: "nav-capsules"
     },
     { 
       href: "/profile", 
@@ -38,7 +38,7 @@ export default function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40">
+    <nav className="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-white/10 z-40">
       <div className="max-w-md mx-auto">
         <div className="flex justify-around items-center py-2">
           {navItems.map((item) => {
@@ -54,13 +54,13 @@ export default function BottomNav() {
               >
                 <div className={`p-2 rounded-lg transition-colors duration-200 ${
                   isActive 
-                    ? "bg-primary-100 text-primary-600" 
-                    : "text-slate-500 hover:text-slate-700"
+                    ? "bg-purple-500/20 text-purple-300" 
+                    : "text-slate-400 hover:text-slate-300"
                 }`}>
                   <Icon className="h-5 w-5" />
                 </div>
                 <span className={`text-xs mt-1 ${
-                  isActive ? "text-primary-600 font-medium" : "text-slate-500"
+                  isActive ? "text-purple-300 font-medium" : "text-slate-400"
                 }`}>
                   {item.label}
                 </span>

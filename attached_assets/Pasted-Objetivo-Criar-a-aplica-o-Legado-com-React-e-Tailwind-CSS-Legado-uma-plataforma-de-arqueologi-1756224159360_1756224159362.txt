@@ -1,0 +1,52 @@
+Objetivo: Criar a aplicação "Legado" com React e Tailwind CSS. Legado é uma plataforma de arqueologia pessoal, um santuário digital interativo e privado. A meta é criar uma ferramenta que não apenas rastreia a vida, mas a enriquece, permitindo que o usuário construa e reviva sua própria narrativa.
+
+Filosofia Central: Sua vida como sua maior obra de arte. A interface deve ser cinematográfica, emocional e reativa. Cada interação deve ser significativa. O design é minimalista, mas com profundidade, usando gradientes sutis, animações fluidas (com Framer Motion) e tipografia impecável.
+
+Estrutura e Componentes Principais:
+1. Tela Principal: Sua Constelação
+
+No centro, um avatar ou símbolo abstrato do usuário. Ao redor, as 6 estrelas principais representando os Pilares da Vida.
+
+Conquistas e Marcos se tornam pequenos satélites que orbitam suas estrelas-mãe. A constelação pulsa e se reorganiza sutilmente com base nos dados do dia.
+
+Um "Status do Dia" gerado pelo Gemini é exibido de forma proeminente: "Hoje, sua energia flui para a Criatividade".
+
+2. Tela Central: A Linha da Vida
+
+O coração do app. Um feed cronológico infinito e privado.
+
+Entradas Automáticas: Dados das APIs (treinos, tarefas, músicas).
+
+Entradas Manuais ("Momentos"): Um botão + flutuante permite ao usuário adicionar um post com fotos/vídeos, texto e tags de Pilares.
+
+Filtros Poderosos: O usuário pode filtrar a Linha da Vida para ver apenas momentos de Conexões, ou apenas os marcos de Corpo. É a sua história, fatiada como você quiser.
+
+3. Tela "A Matriz": Conexões
+
+Uma visualização interativa no estilo mapa mental. O usuário no centro, com linhas se conectando aos ícones de serviços (Spotify, Google, Steam, etc.).
+
+Clicar em um ícone permite conectar/desconectar a conta (fluxo OAuth 2.0).
+
+Animações sutis de "pulsos de dados" percorrem as linhas das contas conectadas, dando um feedback visual de que a sincronização está ativa.
+
+4. Tela de "Cápsulas do Tempo"
+
+Uma interface para criar e visualizar suas cápsulas.
+
+Criação: Um fluxo guiado para adicionar mídia, escrever uma carta e selar a cápsula com uma data.
+
+Visualização: Mostra as cápsulas "seladas" e a data de abertura. Cápsulas já abertas podem ser revisitadas.
+
+5. Funcionalidades de IA (Gemini):
+
+Insights Proativos: Notificações inteligentes. "Você não registra um momento em Conexões há 2 semanas. Que tal chamar um amigo hoje?"
+
+Sumarizador de Jornal: O usuário pode pedir ao Gemini para analisar todas as suas entradas de texto (Momentos) do último mês e gerar um resumo sobre seus sentimentos e focos.
+
+Tecnologia Adicional:
+
+Animações: Framer Motion (essencial para o "fator foda").
+
+Banco de Dados: Firebase ou Supabase (para armazenar os Momentos, fotos, e dados dos usuários).
+
+Armazenamento de Arquivos: Firebase Storage ou similar para o upload de fotos e vídeos.
