@@ -15,34 +15,36 @@ export default function Insights() {
 
   const generateInsightMutation = useMutation({
     mutationFn: async () => {
-      // In a real app, this would call an AI service like Gemini
-      const mockInsights = [
-        {
-          title: "Productivity Peak Detected",
-          content: "Your most productive hours are between 9 AM and 11 AM. Consider scheduling your most important tasks during this time window.",
-          type: "pattern",
-          icon: "clock",
-          color: "blue",
-        },
-        {
-          title: "Health Momentum Building",
-          content: "You've maintained a consistent exercise routine for 2 weeks. This is a great foundation - consider adding a new activity to maintain engagement.",
-          type: "growth",
-          icon: "trending-up",
-          color: "success",
-        },
-        {
-          title: "Social Connection Opportunity",
-          content: "Your relationship score is high, but you haven't scheduled quality time with friends recently. Consider planning a social activity this week.",
-          type: "recommendation",
-          icon: "users",
-          color: "purple",
-        },
-      ];
+      // Get user data for context
+      const userData = {
+        goals: await apiRequest("/api/goals"),
+        journalEntries: await apiRequest("/api/journal"),
+        lifeAreas: await apiRequest("/api/life-areas"),
+        progressEntries: await apiRequest("/api/progress")
+      };
 
-      const randomInsight = mockInsights[Math.floor(Math.random() * mockInsights.length)];
-      const res = await apiRequest("POST", "/api/insights", randomInsight);
-      return res.json();
+      // Generate insight with Gemini
+      const geminiResponse = await apiRequest("/api/integrations/gemini/generate-insight", {
+        method: "POST",
+        body: {
+          prompt: "Generate a personalized insight about my life patterns and provide actionable recommendations for improvement",
+          userData
+        },
+      });
+
+      // Save the generated insight
+      const insight = {
+        title: "AI-Generated Personal Insight",
+        content: geminiResponse.insight,
+        type: "pattern" as const,
+        color: "blue",
+        icon: "lightbulb"
+      };
+
+      return apiRequest("/api/insights", {
+        method: "POST",
+        body: insight,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/insights"] });

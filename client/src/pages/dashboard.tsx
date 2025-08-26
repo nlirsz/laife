@@ -8,6 +8,7 @@ import RecentActivity from "@/components/dashboard/recent-activity";
 import InsightsSection from "@/components/dashboard/insights-section";
 import JournalSection from "@/components/dashboard/journal-section";
 import FloatingActionButton from "@/components/dashboard/floating-action-button";
+import IntegrationDashboard from "@/components/dashboard/integration-dashboard"; // Assuming this component exists
 import { User, LifeArea } from "@shared/schema";
 
 export default function Dashboard() {
@@ -46,7 +47,7 @@ export default function Dashboard() {
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
       <WelcomeHeader user={user} />
       <QuickActions />
-      
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
         <div className="lg:col-span-2">
           <LifeAreasOverview lifeAreas={lifeAreas || []} />
@@ -63,6 +64,12 @@ export default function Dashboard() {
       </div>
 
       <JournalSection />
+      
+      {/* Integrations */}
+      <div className="mb-8">
+        <IntegrationDashboard />
+      </div>
+
       <FloatingActionButton />
     </main>
   );

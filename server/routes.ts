@@ -9,6 +9,7 @@ import {
   insertInsightSchema,
   insertTodayTaskSchema
 } from "@shared/schema";
+import { registerIntegrationRoutes } from "./routes/integrations";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get current user (for demo purposes, we'll use the default user)
@@ -265,6 +266,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to delete task" });
     }
   });
+
+  // Register integration routes
+  registerIntegrationRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
