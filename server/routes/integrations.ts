@@ -52,7 +52,16 @@ export function registerIntegrationRoutes(app: Express) {
   app.get("/api/integrations/google/calendar", async (req, res) => {
     try {
       // TODO: Implement Google Calendar integration
-      const calendarData = { events: [] };
+      const calendarData = [
+        { 
+          summary: "Team Meeting", 
+          start: { dateTime: new Date().toISOString() } 
+        },
+        { 
+          summary: "Project Review", 
+          start: { dateTime: new Date(Date.now() + 86400000).toISOString() } 
+        }
+      ];
       res.json(calendarData);
     } catch (error) {
       console.error('Calendar integration error:', error);
