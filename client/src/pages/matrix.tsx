@@ -3,8 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ConnectionStatus } from "@/components/integrations/connection-status";
-import { IntegrationDashboard } from "@/components/integrations/integration-dashboard";
+import ConnectionStatus from "@/components/integrations/connection-status";
+import IntegrationDashboard from "@/components/integrations/integration-dashboard";
 import { 
   Wifi, 
   Activity, 
