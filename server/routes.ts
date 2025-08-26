@@ -105,6 +105,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User routes
   app.get("/api/user", async (req, res) => {
     try {
+      // Check for JWT token first
+      const token = req.headers.authorization?.replace('Bearer ', '');
+      if (token) {
+        try {
+          const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key") as any;
+          const user = await storage.getUserById(decoded.userId);
+          if (user) {
+            return res.json(user);
+          }
+        } catch {
+          // Token invalid, continue to session check
+        }
+      }
+
+      // Fallback to session-based auth
       if (!req.isAuthenticated()) {
         return res.status(401).json({ error: "Not authenticated" });
       }

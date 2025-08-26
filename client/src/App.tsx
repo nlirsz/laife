@@ -73,49 +73,29 @@ function AuthWrapper() {
   const token = localStorage.getItem('token');
   const storedUser = localStorage.getItem('user');
 
-  const { data: user, isLoading, error } = useQuery({
-    queryKey: ["/api/user"],
-    retry: false,
-    enabled: !token, // Only fetch if no token stored
-    queryFn: async () => {
-      const headers: Record<string, string> = {};
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
-
-      const response = await fetch('/api/user', { headers });
-      if (!response.ok) {
-        throw new Error('Not authenticated');
-      }
-      return response.json();
-    }
-  });
-
-  // If we have a token and stored user, use them
+  // If we have a valid token and user data, show authenticated app
   if (token && storedUser) {
     try {
       const parsedUser = JSON.parse(storedUser);
-      return <AuthenticatedApp />;
+      // Basic token validation - check if it's not expired
+      const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+      const currentTime = Math.floor(Date.now() / 1000);
+      
+      if (tokenPayload.exp && tokenPayload.exp > currentTime) {
+        return <AuthenticatedApp />;
+      } else {
+        // Token expired, clear storage
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
     } catch {
-      // Clear invalid stored data
+      // Invalid data, clear storage
       localStorage.removeItem('token');
       localStorage.removeItem('user');
     }
   }
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
-
-  if (error || !user) {
-    return <Login />;
-  }
-
-  return <AuthenticatedApp />;
+  return <Login />;
 }
 
 export default App;
