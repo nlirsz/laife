@@ -3,9 +3,20 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import Navigation from "./components/layout/navigation";
-import BottomNav from "./components/layout/bottom-nav";
+import { Dock } from "@/components/ui/dock";
+import { LightRays } from "@/components/backgrounds/light-rays";
 import NotFoundPage from "./pages/not-found";
 import { useQuery } from "@tanstack/react-query";
+import { 
+  Home, 
+  Target, 
+  BookOpen, 
+  Lightbulb, 
+  User, 
+  Terminal as TerminalIcon,
+  Grid3X3,
+  Image
+} from "lucide-react";
 
 // Pages
 import Dashboard from "./pages/dashboard";
@@ -24,13 +35,73 @@ import Social from "./pages/social";
 import Login from "./pages/login";
 
 function AuthenticatedApp() {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const showNavigation = !location.includes('/mainframe');
 
+  const dockItems = [
+    {
+      icon: <Home />,
+      label: "Dashboard",
+      onClick: () => navigate("/"),
+      active: location === "/" || location === "/dashboard"
+    },
+    {
+      icon: <Target />,
+      label: "Metas",
+      onClick: () => navigate("/goals"),
+      active: location === "/goals"
+    },
+    {
+      icon: <BookOpen />,
+      label: "Diário",
+      onClick: () => navigate("/journal"),
+      active: location === "/journal"
+    },
+    {
+      icon: <Image />,
+      label: "Social",
+      onClick: () => navigate("/social"),
+      active: location === "/social"
+    },
+    {
+      icon: <Lightbulb />,
+      label: "Insights",
+      onClick: () => navigate("/insights"),
+      active: location === "/insights"
+    },
+    {
+      icon: <User />,
+      label: "Perfil",
+      onClick: () => navigate("/profile"),
+      active: location === "/profile"
+    },
+    {
+      icon: <TerminalIcon />,
+      label: "Terminal",
+      onClick: () => navigate("/terminal"),
+      active: location === "/terminal"
+    },
+    {
+      icon: <Grid3X3 />,
+      label: "Matrix",
+      onClick: () => navigate("/matrix"),
+      active: location === "/matrix"
+    }
+  ];
+
   return (
-    <>
+    <LightRays 
+      raysOrigin="top-center"
+      raysColor="#6366f1"
+      raysSpeed={0.5}
+      lightSpread={0.8}
+      rayLength={2}
+      fadeDistance={0.8}
+      saturation={0.6}
+      className="min-h-screen"
+    >
       {showNavigation && <Navigation />}
-      <main className={showNavigation ? "pb-16 md:pb-0" : ""}>
+      <main className={showNavigation ? "pb-24 md:pb-32" : ""}>
         <Switch>
           <Route path="/" component={Dashboard} />
           <Route path="/dashboard" component={Dashboard} />
@@ -49,15 +120,19 @@ function AuthenticatedApp() {
           <Route component={NotFoundPage} />
         </Switch>
       </main>
-      {showNavigation && <BottomNav />}
-    </>
+      {showNavigation && (
+        <div className="fixed bottom-4 left-0 right-0 z-50">
+          <Dock items={dockItems} className="z-50" />
+        </div>
+      )}
+    </LightRays>
   );
 }
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-black overflow-hidden">
         <Switch>
           <Route path="/login" component={Login} />
           <Route>

@@ -1,17 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
+import { ProfileCard } from "@/components/ui/profile-card";
+import { Masonry } from "@/components/ui/masonry";
+import { MagicBento } from "@/components/ui/magic-bento";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { 
-  User as UserIcon, 
   Settings, 
   Trophy, 
   Calendar, 
   Target, 
   Flame,
   Download,
-  Share
+  Share,
+  Camera,
+  TrendingUp,
+  Activity
 } from "lucide-react";
 import { User, Goal } from "@shared/schema";
 import { motion } from "framer-motion";
@@ -23,6 +27,10 @@ export default function Profile() {
 
   const { data: goals } = useQuery<Goal[]>({
     queryKey: ["/api/goals"],
+  });
+
+  const { data: socialPosts } = useQuery({
+    queryKey: ["/api/social-posts"],
   });
 
   if (userLoading) {
@@ -49,178 +57,182 @@ export default function Profile() {
 
   const achievements = [
     { 
-      name: "First Steps", 
-      description: "Created your first goal", 
+      id: "first-steps",
+      name: "Primeiros Passos", 
       icon: "🎯", 
-      unlocked: goals && goals.length > 0,
-      date: goals && goals.length > 0 ? goals[0].createdAt : null
+      color: "#3b82f6",
+      unlocked: goals && goals.length > 0
     },
     { 
-      name: "Streak Master", 
-      description: "Maintained a 7-day streak", 
+      id: "streak-master",
+      name: "Mestre da Sequência", 
       icon: "🔥", 
-      unlocked: user.streak >= 7,
-      date: user.streak >= 7 ? new Date() : null
+      color: "#f59e0b",
+      unlocked: (user?.streak || 0) >= 7
     },
     { 
-      name: "Goal Crusher", 
-      description: "Completed 5 goals", 
+      id: "goal-crusher",
+      name: "Destruidor de Metas", 
       icon: "🏆", 
-      unlocked: completedGoals.length >= 5,
-      date: completedGoals.length >= 5 ? new Date() : null
+      color: "#10b981",
+      unlocked: completedGoals.length >= 5
     },
     { 
-      name: "Reflection Expert", 
-      description: "Wrote 10 journal entries", 
-      icon: "📝", 
-      unlocked: false,
-      date: null
+      id: "social-star",
+      name: "Estrela Social", 
+      icon: "📸", 
+      color: "#8b5cf6",
+      unlocked: socialPosts && Array.isArray(socialPosts) && socialPosts.length >= 3
     },
+    { 
+      id: "reflection-expert",
+      name: "Expert em Reflexão", 
+      icon: "📝", 
+      color: "#ec4899",
+      unlocked: false
+    }
   ];
 
-  const unlockedAchievements = achievements.filter(a => a.unlocked);
+  const unlockedBadges = achievements.filter(a => a.unlocked);
+
+  // Create masonry items from social posts
+  const masonryItems = Array.isArray(socialPosts) ? socialPosts.slice(0, 12).map((post: any, index: number) => ({
+    id: post.id,
+    img: post.imageUrl || `https://picsum.photos/300/${200 + (index % 3) * 100}?random=${index}`,
+    height: 200 + (index % 3) * 100,
+    url: `/social#${post.id}`
+  })) : [];
+
+  // Create bento items for stats
+  const statsBentoItems = [
+    {
+      id: "active-goals",
+      title: activeGoals.length.toString(),
+      subtitle: "Metas Ativas",
+      description: "Objetivos em progresso",
+      icon: <Target />,
+      size: "small" as const,
+      className: "bg-gradient-to-br from-blue-500/20 to-blue-600/20"
+    },
+    {
+      id: "completed-goals",
+      title: completedGoals.length.toString(),
+      subtitle: "Metas Concluídas",
+      description: "Conquistas alcançadas",
+      icon: <Trophy />,
+      size: "small" as const,
+      className: "bg-gradient-to-br from-green-500/20 to-green-600/20"
+    },
+    {
+      id: "streak",
+      title: (user?.streak || 0).toString(),
+      subtitle: "Dias Consecutivos",
+      description: "Sua disciplina diária",
+      icon: <Flame />,
+      size: "small" as const,
+      className: "bg-gradient-to-br from-orange-500/20 to-red-600/20"
+    },
+    {
+      id: "progress",
+      title: "Progresso",
+      subtitle: "Evolução",
+      description: "Crescimento constante em todas as áreas da vida",
+      icon: <TrendingUp />,
+      size: "medium" as const,
+      className: "bg-gradient-to-br from-purple-500/20 to-pink-600/20"
+    }
+  ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
+    <div className="min-h-screen">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-8 text-center"
         >
-          <h1 className="text-4xl font-semibold text-foreground mb-2">Perfil</h1>
-          <p className="text-muted-foreground text-lg">Sua jornada de crescimento pessoal</p>
+          <h1 className="text-4xl font-semibold text-white mb-2">Perfil</h1>
+          <p className="text-white/70 text-lg">Sua jornada de crescimento pessoal</p>
         </motion.div>
 
-        {/* Profile Header */}
-        <Card className="mb-8">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-6">
-              <Avatar className="h-20 w-20">
-                <AvatarFallback className="text-2xl bg-blue-600 text-white">
-                  {user.name.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <h2 className="text-2xl font-semibold text-foreground" data-testid="text-user-name">
-                  {user.name}
-                </h2>
-                <p className="text-muted-foreground" data-testid="text-user-email">
-                  {user.email}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          {/* Profile Card */}
+          <div className="lg:col-span-1">
+            <ProfileCard
+              avatarUrl={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`}
+              name={user.name}
+              title="Jornada de Crescimento"
+              handle={user.email.split('@')[0]}
+              status="Online"
+              badges={unlockedBadges}
+              className="mx-auto"
+            />
+          </div>
+
+          {/* Stats Bento */}
+          <div className="lg:col-span-2">
+            <h2 className="text-xl font-semibold text-white/90 mb-4">Estatísticas</h2>
+            <MagicBento
+              items={statsBentoItems}
+              enableStars={true}
+              enableSpotlight={true}
+              enableBorderGlow={true}
+              clickEffect={true}
+              glowColor="99, 102, 241"
+            />
+          </div>
+        </div>
+
+        {/* Photos Section */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-semibold text-white/90">Memórias Visuais</h2>
+            <Button variant="outline" className="text-white border-white/20 hover:bg-white/10">
+              <Camera className="h-4 w-4 mr-2" />
+              Ver Todas
+            </Button>
+          </div>
+          
+          {masonryItems.length > 0 ? (
+            <Masonry
+              items={masonryItems}
+              animateFrom="bottom"
+              scaleOnHover={true}
+              blurToFocus={true}
+              colorShiftOnHover={true}
+              className="max-h-96 overflow-hidden"
+            />
+          ) : (
+            <Card className="bg-white/5 border-white/20">
+              <CardContent className="p-12 text-center">
+                <Camera className="h-16 w-16 text-white/50 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-white mb-2">
+                  Suas memórias aparecerão aqui
+                </h3>
+                <p className="text-white/70">
+                  Comece compartilhando fotos na aba Social para ver suas memórias em um belo layout.
                 </p>
-                <div className="flex items-center space-x-4 mt-3">
-                  <div className="flex items-center space-x-2">
-                    <Flame className="h-4 w-4 text-orange-500" />
-                    <span className="text-sm font-medium text-foreground" data-testid="text-user-streak">
-                      {user.streak || 0} dias consecutivos
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Trophy className="h-4 w-4 text-yellow-500" />
-                    <span className="text-sm font-medium text-foreground" data-testid="text-goals-completed">
-                      {user.goalsCompletedThisMonth || 0} metas este mês
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <Button variant="outline" data-testid="button-edit-profile">
-                <Settings className="h-4 w-4 mr-2" />
-                Editar Perfil
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Statistics */}
-        <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-foreground">Estatísticas</h2>
-          
-          <div className="grid grid-cols-2 gap-4">
-            <Card>
-              <CardContent className="p-4 text-center">
-                <Target className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-foreground">{activeGoals.length}</div>
-                <div className="text-sm text-muted-foreground">Metas Ativas</div>
               </CardContent>
             </Card>
-            <Card>
-              <CardContent className="p-4 text-center">
-                <Trophy className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-foreground">{completedGoals.length}</div>
-                <div className="text-sm text-muted-foreground">Metas Concluídas</div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 text-center">
-                <Calendar className="h-8 w-8 text-orange-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-foreground">
-                  {new Date(user.createdAt).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}
-                </div>
-                <div className="text-sm text-muted-foreground">Membro desde</div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 text-center">
-                <Flame className="h-8 w-8 text-red-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-foreground">{user.streak}</div>
-                <div className="text-sm text-muted-foreground">Dias Consecutivos</div>
-              </CardContent>
-            </Card>
-          </div>
+          )}
         </div>
 
-        {/* Achievements */}
-        <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-foreground">Conquistas</h2>
-          
-          <div className="space-y-3">
-            {achievements.map((achievement, index) => (
-              <Card 
-                key={index} 
-                className={achievement.unlocked ? "bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800" : "opacity-60"}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-4">
-                    <div className="text-2xl">{achievement.icon}</div>
-                    <div className="flex-1">
-                      <h3 className="font-medium text-foreground" data-testid={`text-achievement-${index}`}>
-                        {achievement.name}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">{achievement.description}</p>
-                      {achievement.unlocked && achievement.date && (
-                        <p className="text-xs text-green-600 mt-1">
-                          Desbloqueado em {new Date(achievement.date).toLocaleDateString('pt-BR')}
-                        </p>
-                      )}
-                    </div>
-                    {achievement.unlocked && (
-                      <Badge className="bg-green-600 hover:bg-green-700 text-white">
-                        Desbloqueado
-                      </Badge>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+        {/* Actions */}
+        <div className="text-center">
+          <div className="flex justify-center space-x-4">
+            <Button variant="outline" className="text-white border-white/20 hover:bg-white/10" data-testid="button-export-data">
+              <Download className="h-4 w-4 mr-2" />
+              Exportar Dados
+            </Button>
+            <Button variant="outline" className="text-white border-white/20 hover:bg-white/10" data-testid="button-share-progress">
+              <Share className="h-4 w-4 mr-2" />
+              Compartilhar Progresso
+            </Button>
+            <Button variant="outline" className="text-white border-white/20 hover:bg-white/10" data-testid="button-edit-profile">
+              <Settings className="h-4 w-4 mr-2" />
+              Editar Perfil
+            </Button>
           </div>
-
-          <div className="text-center pt-4">
-            <p className="text-sm text-muted-foreground mb-4">
-              {unlockedAchievements.length} de {achievements.length} conquistas desbloqueadas
-            </p>
-            <div className="flex justify-center space-x-4">
-              <Button variant="outline" data-testid="button-export-data">
-                <Download className="h-4 w-4 mr-2" />
-                Exportar Dados
-              </Button>
-              <Button variant="outline" data-testid="button-share-progress">
-                <Share className="h-4 w-4 mr-2" />
-                Compartilhar Progresso
-              </Button>
-            </div>
-          </div>
-        </div>
         </div>
       </main>
     </div>
