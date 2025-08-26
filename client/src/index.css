@@ -1,0 +1,273 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(222.2, 84%, 4.9%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(222.2, 84%, 4.9%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(222.2, 84%, 4.9%);
+  --primary: hsl(203.89, 88.28%, 53.14%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(210, 40%, 96%);
+  --secondary-foreground: hsl(222.2, 84%, 4.9%);
+  --muted: hsl(210, 40%, 96%);
+  --muted-foreground: hsl(215.4, 16.3%, 46.9%);
+  --accent: hsl(210, 40%, 96%);
+  --accent-foreground: hsl(222.2, 84%, 4.9%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --border: hsl(214.3, 31.8%, 91.4%);
+  --input: hsl(214.3, 31.8%, 91.4%);
+  --ring: hsl(203.89, 88.28%, 53.14%);
+  --chart-1: hsl(203.89, 88.28%, 53.14%);
+  --chart-2: hsl(147.14, 78.5%, 41.96%);
+  --chart-3: hsl(42.03, 92.83%, 56.27%);
+  --chart-4: hsl(159.78, 100%, 36.08%);
+  --chart-5: hsl(341.49, 75.2%, 50.98%);
+  --success: hsl(147.14, 78.5%, 41.96%);
+  --success-foreground: hsl(0, 0%, 100%);
+  --purple: hsl(262.1, 83.3%, 57.8%);
+  --purple-foreground: hsl(0, 0%, 100%);
+  --orange: hsl(24.6, 95%, 53.1%);
+  --orange-foreground: hsl(0, 0%, 100%);
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: hsl(222.2, 84%, 4.9%);
+  --foreground: hsl(210, 40%, 98%);
+  --card: hsl(222.2, 84%, 4.9%);
+  --card-foreground: hsl(210, 40%, 98%);
+  --popover: hsl(222.2, 84%, 4.9%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --primary: hsl(203.89, 88.28%, 53.14%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(217.2, 32.6%, 17.5%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --muted: hsl(217.2, 32.6%, 17.5%);
+  --muted-foreground: hsl(215, 20.2%, 65.1%);
+  --accent: hsl(217.2, 32.6%, 17.5%);
+  --accent-foreground: hsl(210, 40%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --border: hsl(217.2, 32.6%, 17.5%);
+  --input: hsl(217.2, 32.6%, 17.5%);
+  --ring: hsl(203.89, 88.28%, 53.14%);
+  --chart-1: hsl(203.89, 88.28%, 53.14%);
+  --chart-2: hsl(147.14, 78.5%, 41.96%);
+  --chart-3: hsl(42.03, 92.83%, 56.27%);
+  --chart-4: hsl(159.78, 100%, 36.08%);
+  --chart-5: hsl(341.49, 75.2%, 50.98%);
+  --success: hsl(147.14, 78.5%, 41.96%);
+  --success-foreground: hsl(0, 0%, 100%);
+  --purple: hsl(262.1, 83.3%, 57.8%);
+  --purple-foreground: hsl(0, 0%, 100%);
+  --orange: hsl(24.6, 95%, 53.1%);
+  --orange-foreground: hsl(0, 0%, 100%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+  
+  .animate-pulse-soft {
+    animation: pulseSoft 2s ease-in-out infinite;
+  }
+  
+  .glass-effect {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.25);
+  }
+  
+  .progress-ring {
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+  }
+}
+
+@keyframes fadeIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(10px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes slideUp {
+  from { 
+    transform: translateY(20px); 
+    opacity: 0; 
+  }
+  to { 
+    transform: translateY(0); 
+    opacity: 1; 
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { 
+    transform: scale(1); 
+  }
+  50% { 
+    transform: scale(1.05); 
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* Focus styles */
+.focus-visible {
+  @apply outline-none ring-2 ring-ring ring-offset-2;
+}
+
+/* Custom button variants */
+.btn-gradient-primary {
+  @apply bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 text-white shadow-lg hover:shadow-xl transition-all duration-200;
+}
+
+.btn-gradient-success {
+  @apply bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl transition-all duration-200;
+}
+
+/* Card hover effects */
+.card-hover {
+  @apply transition-all duration-300 hover:shadow-lg hover:scale-[1.02];
+}
+
+/* Progress bar custom colors */
+.progress-success .progress-bar {
+  background: linear-gradient(90deg, hsl(var(--chart-2)), hsl(var(--chart-4)));
+}
+
+.progress-primary .progress-bar {
+  background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--purple)));
+}
+
+.progress-orange .progress-bar {
+  background: linear-gradient(90deg, hsl(var(--orange)), hsl(42, 93%, 56%));
+}
+
+/* Life area color variants */
+.life-area-health {
+  @apply from-green-400 to-emerald-500;
+}
+
+.life-area-career {
+  @apply from-blue-400 to-blue-500;
+}
+
+.life-area-relationships {
+  @apply from-purple-400 to-purple-500;
+}
+
+.life-area-growth {
+  @apply from-orange-400 to-orange-500;
+}
+
+/* Gradient text */
+.text-gradient-primary {
+  @apply bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent;
+}
+
+.text-gradient-success {
+  @apply bg-gradient-to-r from-green-500 to-emerald-600 bg-clip-text text-transparent;
+}
+
+/* Custom shadows for different elevations */
+.shadow-soft {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.shadow-medium {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.shadow-strong {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+/* Background patterns */
+.bg-pattern-grid {
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bg-pattern-dots {
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Responsive typography */
+@screen sm {
+  .text-responsive-xl {
+    @apply text-xl;
+  }
+}
+
+@screen md {
+  .text-responsive-xl {
+    @apply text-2xl;
+  }
+}
+
+@screen lg {
+  .text-responsive-xl {
+    @apply text-3xl;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  
+  .card {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+  }
+}
