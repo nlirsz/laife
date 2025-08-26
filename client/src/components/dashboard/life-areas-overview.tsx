@@ -24,10 +24,10 @@ export default function LifeAreasOverview({ lifeAreas }: LifeAreasOverviewProps)
 
   const getColorClasses = (color: string) => {
     switch (color) {
-      case "success":
-        return "from-success-400 to-success-500 text-success-600";
-      case "primary":
-        return "from-primary-400 to-primary-500 text-primary-600";
+      case "green":
+        return "from-green-400 to-green-500 text-green-600";
+      case "blue":
+        return "from-blue-400 to-blue-500 text-blue-600";
       case "purple":
         return "from-purple-400 to-purple-500 text-purple-600";
       case "orange":
@@ -54,7 +54,7 @@ export default function LifeAreasOverview({ lifeAreas }: LifeAreasOverviewProps)
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {lifeAreas.map((area) => {
           const colorClasses = getColorClasses(area.color);
-          const isPositiveChange = area.weeklyChange >= 0;
+          const isPositiveChange = (area.weeklyChange || 0) >= 0;
           
           return (
             <Card 
@@ -76,9 +76,9 @@ export default function LifeAreasOverview({ lifeAreas }: LifeAreasOverviewProps)
                     <div className={`text-2xl font-bold ${colorClasses.split(' ')[2]}`} data-testid={`text-area-score-${area.name.toLowerCase()}`}>
                       {area.score}%
                     </div>
-                    <div className={`text-xs flex items-center ${isPositiveChange ? 'text-success-500' : 'text-red-500'}`}>
+                    <div className={`text-xs flex items-center ${isPositiveChange ? 'text-green-500' : 'text-red-500'}`}>
                       {isPositiveChange ? <ArrowUp className="h-3 w-3 mr-1" /> : <ArrowDown className="h-3 w-3 mr-1" />}
-                      {Math.abs(area.weeklyChange)}% this week
+                      {Math.abs(area.weeklyChange || 0)}% this week
                     </div>
                   </div>
                 </div>
@@ -89,7 +89,7 @@ export default function LifeAreasOverview({ lifeAreas }: LifeAreasOverviewProps)
                   ></div>
                 </div>
                 <p className="text-sm text-slate-600">
-                  {area.activeGoals} active goals • Last updated {formatLastUpdated(area.lastUpdated)}
+                  {area.activeGoals || 0} active goals • Last updated {area.lastUpdated ? formatLastUpdated(area.lastUpdated) : 'Never'}
                 </p>
               </CardContent>
             </Card>

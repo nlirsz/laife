@@ -26,7 +26,7 @@ const integrations = [
     description: 'Sincronize dados de fitness e atividade física',
     icon: Activity,
     category: 'health',
-    status: 'disconnected' as const,
+    status: 'inactive' as const,
     features: ['Passos diários', 'Calorias queimadas', 'Distância percorrida']
   },
   {
@@ -35,7 +35,7 @@ const integrations = [
     description: 'Integre seus eventos e compromissos',
     icon: Calendar,
     category: 'productivity',
-    status: 'disconnected' as const,
+    status: 'active' as const,
     features: ['Eventos próximos', 'Lembretes', 'Análise de tempo']
   },
   {
@@ -44,7 +44,7 @@ const integrations = [
     description: 'Conecte sua música e hábitos de escuta',
     icon: Music,
     category: 'lifestyle',
-    status: 'disconnected' as const,
+    status: 'active' as const,
     features: ['Músicas mais tocadas', 'Tempo de escuta', 'Humor musical']
   },
   {
@@ -53,7 +53,7 @@ const integrations = [
     description: 'Analise seu tempo e conteúdo assistido',
     icon: Youtube,
     category: 'lifestyle',
-    status: 'disconnected' as const,
+    status: 'inactive' as const,
     features: ['Tempo assistido', 'Categorias preferidas', 'Produtividade']
   },
   {
@@ -62,7 +62,7 @@ const integrations = [
     description: 'Monitore suas atividades de jogos',
     icon: Gamepad2,
     category: 'entertainment',
-    status: 'disconnected' as const,
+    status: 'inactive' as const,
     features: ['Tempo de jogo', 'Conquistas', 'Jogos favoritos']
   },
   {
@@ -71,7 +71,7 @@ const integrations = [
     description: 'Acompanhe corridas e atividades esportivas',
     icon: MapPin,
     category: 'health',
-    status: 'disconnected' as const,
+    status: 'inactive' as const,
     features: ['Atividades recentes', 'Performance', 'Rotas']
   }
 ];
@@ -84,7 +84,7 @@ const categories = {
 };
 
 export default function Matrix() {
-  const connectedCount = integrations.filter(i => i.status === 'connected').length;
+  const connectedCount = integrations.filter(i => i.status === 'active').length;
   const totalCount = integrations.length;
 
   return (
@@ -169,7 +169,6 @@ export default function Matrix() {
                       </div>
                     </div>
                     <ConnectionStatus 
-                      service={integration.id} 
                       status={integration.status}
                     />
                   </div>
@@ -192,7 +191,7 @@ export default function Matrix() {
                   </div>
 
                   <div className="flex gap-2 pt-2">
-                    {integration.status === 'connected' ? (
+                    {integration.status === 'active' ? (
                       <>
                         <Button variant="outline" size="sm" className="flex-1">
                           <Settings className="w-4 h-4 mr-2" />

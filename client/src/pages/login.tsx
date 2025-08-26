@@ -254,7 +254,7 @@ export default function Login() {
                 className="w-full mt-4 flex items-center justify-center gap-3 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 shadow-sm"
                 size="lg"
               >
-                <Chrome className="h-5 w-5" />
+                <Zap className="h-5 w-5" />
                 Entrar com Google
               </Button>
             </div>
