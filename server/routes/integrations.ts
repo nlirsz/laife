@@ -1,39 +1,42 @@
 
 import type { Express } from "express";
 import { ApiIntegrationService } from "../config/api-integrations";
+import { requireAuth, AuthenticatedRequest } from "../middleware/auth";
 
-// Mock credentials - Em produção, estas devem vir de variáveis de ambiente
-const mockCredentials = {
-  google: {
-    clientId: process.env.GOOGLE_CLIENT_ID || '',
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-    refreshToken: process.env.GOOGLE_REFRESH_TOKEN || '',
-    apiKey: process.env.GOOGLE_API_KEY || ''
-  },
-  spotify: {
-    clientId: process.env.SPOTIFY_CLIENT_ID || '',
-    clientSecret: process.env.SPOTIFY_CLIENT_SECRET || '',
-    accessToken: process.env.SPOTIFY_ACCESS_TOKEN || '',
-    refreshToken: process.env.SPOTIFY_REFRESH_TOKEN || ''
-  },
-  steam: {
-    apiKey: process.env.STEAM_API_KEY || '',
-    steamId: process.env.STEAM_ID || ''
-  },
-  strava: {
-    clientId: process.env.STRAVA_CLIENT_ID || '',
-    clientSecret: process.env.STRAVA_CLIENT_SECRET || '',
-    accessToken: process.env.STRAVA_ACCESS_TOKEN || '',
-    refreshToken: process.env.STRAVA_REFRESH_TOKEN || ''
-  }
-};
+function getUserCredentials(user: any) {
+  return {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID || '',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+      refreshToken: user.googleRefreshToken || '',
+      accessToken: user.googleAccessToken || '',
+      apiKey: process.env.GOOGLE_API_KEY || ''
+    },
+    spotify: {
+      clientId: process.env.SPOTIFY_CLIENT_ID || '',
+      clientSecret: process.env.SPOTIFY_CLIENT_SECRET || '',
+      accessToken: user.spotifyAccessToken || '',
+      refreshToken: user.spotifyRefreshToken || ''
+    },
+    steam: {
+      apiKey: user.steamApiKey || process.env.STEAM_API_KEY || '',
+      steamId: user.steamId || ''
+    },
+    strava: {
+      clientId: process.env.STRAVA_CLIENT_ID || '',
+      clientSecret: process.env.STRAVA_CLIENT_SECRET || '',
+      accessToken: user.stravaAccessToken || '',
+      refreshToken: user.stravaRefreshToken || ''
+    }
+  };
+}
 
 export function registerIntegrationRoutes(app: Express) {
-  const apiService = new ApiIntegrationService(mockCredentials);
-
   // Google Fitness
-  app.get("/api/integrations/google/fitness", async (req, res) => {
+  app.get("/api/integrations/google/fitness", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
       const auth = await apiService.getGoogleAuth();
       const endTime = Date.now();
       const startTime = endTime - (7 * 24 * 60 * 60 * 1000); // 7 days ago

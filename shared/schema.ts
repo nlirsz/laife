@@ -10,6 +10,15 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   streak: integer("streak").default(0),
   goalsCompletedThisMonth: integer("goals_completed_this_month").default(0),
+  // API Tokens
+  googleAccessToken: text("google_access_token"),
+  googleRefreshToken: text("google_refresh_token"),
+  spotifyAccessToken: text("spotify_access_token"),
+  spotifyRefreshToken: text("spotify_refresh_token"),
+  steamApiKey: text("steam_api_key"),
+  steamId: text("steam_id"),
+  stravaAccessToken: text("strava_access_token"),
+  stravaRefreshToken: text("strava_refresh_token"),
   createdAt: timestamp("created_at").default(sql`now()`),
 });
 

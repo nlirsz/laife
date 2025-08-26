@@ -1,11 +1,13 @@
 
 import { google } from 'googleapis';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 export interface ApiCredentials {
   google?: {
     clientId: string;
     clientSecret: string;
     refreshToken: string;
+    accessToken: string;
     apiKey: string;
   };
   spotify?: {
@@ -44,13 +46,14 @@ export class ApiIntegrationService {
     );
 
     oauth2Client.setCredentials({
+      access_token: this.credentials.google.accessToken,
       refresh_token: this.credentials.google.refreshToken
     });
 
     return oauth2Client;
   }
 
-  // Google Fit API
+  // Google Fitness API
   async getFitnessData(auth: any, startTime: string, endTime: string) {
     const fitness = google.fitness({ version: 'v1', auth });
     
@@ -84,7 +87,7 @@ export class ApiIntegrationService {
       return response.data.items;
     } catch (error) {
       console.error('Calendar API error:', error);
-      return [];
+      return null;
     }
   }
 
@@ -94,64 +97,47 @@ export class ApiIntegrationService {
     
     try {
       const response = await tasks.tasks.list({
-        tasklist: '@default'
+        tasklist: '@default',
+        maxResults: 50
       });
       
       return response.data.items;
     } catch (error) {
       console.error('Tasks API error:', error);
-      return [];
+      return null;
     }
   }
 
   // YouTube Data API
-  async getYouTubeData(auth: any, channelId?: string) {
+  async getYouTubeData(auth: any) {
     const youtube = google.youtube({ version: 'v3', auth });
     
     try {
-      if (channelId) {
-        const response = await youtube.channels.list({
-          part: ['snippet', 'statistics'],
-          id: [channelId]
-        });
-        return response.data.items;
-      } else {
-        // Get user's channel
-        const response = await youtube.channels.list({
-          part: ['snippet', 'statistics'],
-          mine: true
-        });
-        return response.data.items;
-      }
+      const response = await youtube.channels.list({
+        part: ['snippet', 'statistics'],
+        mine: true
+      });
+      
+      return response.data.items?.[0];
     } catch (error) {
       console.error('YouTube API error:', error);
-      return [];
+      return null;
     }
   }
 
-  // Gemini AI Integration
+  // Gemini AI
   async generateInsightWithGemini(prompt: string) {
     if (!this.credentials.google?.apiKey) {
       throw new Error('Google API key not configured');
     }
-
+    
     try {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${this.credentials.google.apiKey}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: prompt
-            }]
-          }]
-        })
-      });
-
-      const data = await response.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No insight generated';
+      const genAI = new GoogleGenerativeAI(this.credentials.google.apiKey);
+      const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+      
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      return response.text();
     } catch (error) {
       console.error('Gemini API error:', error);
       throw error;
@@ -209,7 +195,7 @@ export class ApiIntegrationService {
       );
 
       const data = await response.json();
-      return data.response?.players?.[0] || null;
+      return data.response?.players?.[0];
     } catch (error) {
       console.error('Steam API error:', error);
       return null;
@@ -227,10 +213,10 @@ export class ApiIntegrationService {
       );
 
       const data = await response.json();
-      return data.response?.games || [];
+      return data.response?.games;
     } catch (error) {
       console.error('Steam API error:', error);
-      return [];
+      return null;
     }
   }
 
@@ -241,7 +227,7 @@ export class ApiIntegrationService {
     }
 
     try {
-      const response = await fetch('https://www.strava.com/api/v3/athlete/activities', {
+      const response = await fetch('https://www.strava.com/api/v3/athlete/activities?per_page=30', {
         headers: {
           'Authorization': `Bearer ${this.credentials.strava.accessToken}`
         }
@@ -250,7 +236,7 @@ export class ApiIntegrationService {
       return await response.json();
     } catch (error) {
       console.error('Strava API error:', error);
-      return [];
+      return null;
     }
   }
 

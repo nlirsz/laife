@@ -15,6 +15,18 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | null>;
+  getUserById(id: string): Promise<User | null>;
+  updateUserTokens(userId: string, tokens: {
+    googleAccessToken?: string;
+    googleRefreshToken?: string;
+    spotifyAccessToken?: string;
+    spotifyRefreshToken?: string;
+    steamApiKey?: string;
+    steamId?: string;
+    stravaAccessToken?: string;
+    stravaRefreshToken?: string;
+  });
 
   // Life Areas methods
   getLifeAreas(userId: string): Promise<LifeArea[]>;
@@ -80,6 +92,14 @@ export class MemStorage implements IStorage {
       streak: 12,
       goalsCompletedThisMonth: 8,
       createdAt: new Date(),
+      googleAccessToken: undefined,
+      googleRefreshToken: undefined,
+      spotifyAccessToken: undefined,
+      spotifyRefreshToken: undefined,
+      steamApiKey: undefined,
+      steamId: undefined,
+      stravaAccessToken: undefined,
+      stravaRefreshToken: undefined,
     };
     this.users.set(userId, user);
 
@@ -178,7 +198,15 @@ export class MemStorage implements IStorage {
       id, 
       streak: 0,
       goalsCompletedThisMonth: 0,
-      createdAt: new Date() 
+      createdAt: new Date(),
+      googleAccessToken: undefined,
+      googleRefreshToken: undefined,
+      spotifyAccessToken: undefined,
+      spotifyRefreshToken: undefined,
+      steamApiKey: undefined,
+      steamId: undefined,
+      stravaAccessToken: undefined,
+      stravaRefreshToken: undefined,
     };
     this.users.set(id, user);
     return user;
@@ -190,6 +218,31 @@ export class MemStorage implements IStorage {
     const updatedUser = { ...user, ...updates };
     this.users.set(id, updatedUser);
     return updatedUser;
+  }
+
+  async getUserByEmail(email: string): Promise<User | null> {
+    return Array.from(this.users.values()).find(user => user.email === email) || null;
+  }
+
+  async getUserById(id: string): Promise<User | null> {
+    const user = this.users.get(id);
+    return user ? user : null;
+  }
+
+  async updateUserTokens(userId: string, tokens: {
+    googleAccessToken?: string;
+    googleRefreshToken?: string;
+    spotifyAccessToken?: string;
+    spotifyRefreshToken?: string;
+    steamApiKey?: string;
+    steamId?: string;
+    stravaAccessToken?: string;
+    stravaRefreshToken?: string;
+  }) {
+    const user = this.users.get(userId);
+    if (!user) return;
+    const updatedUser = { ...user, ...tokens };
+    this.users.set(userId, updatedUser);
   }
 
   // Life Areas methods

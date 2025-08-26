@@ -12,27 +12,25 @@ import {
 import { registerIntegrationRoutes } from "./routes/integrations";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Get current user (for demo purposes, we'll use the default user)
+  // User routes
   app.get("/api/user", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      res.json(user);
+      res.json(req.user);
     } catch (error) {
       res.status(500).json({ error: "Failed to get user" });
     }
   });
 
-  // Life Areas routes
+  // Life areas routes
   app.get("/api/life-areas", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      const lifeAreas = await storage.getLifeAreas(user.id);
+      const lifeAreas = await storage.getLifeAreas(req.user.id);
       res.json(lifeAreas);
     } catch (error) {
       res.status(500).json({ error: "Failed to get life areas" });
@@ -41,12 +39,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/life-areas", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      
-      const data = insertLifeAreaSchema.parse({ ...req.body, userId: user.id });
+
+      const data = insertLifeAreaSchema.parse({ ...req.body, userId: req.user.id });
       const lifeArea = await storage.createLifeArea(data);
       res.json(lifeArea);
     } catch (error) {
@@ -56,6 +53,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/life-areas/:id", async (req, res) => {
     try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
       const { id } = req.params;
       const updates = req.body;
       const lifeArea = await storage.updateLifeArea(id, updates);
@@ -71,11 +71,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Goals routes
   app.get("/api/goals", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      const goals = await storage.getGoals(user.id);
+      const goals = await storage.getGoals(req.user.id);
       res.json(goals);
     } catch (error) {
       res.status(500).json({ error: "Failed to get goals" });
@@ -84,12 +83,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/goals", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      
-      const data = insertGoalSchema.parse({ ...req.body, userId: user.id });
+
+      const data = insertGoalSchema.parse({ ...req.body, userId: req.user.id });
       const goal = await storage.createGoal(data);
       res.json(goal);
     } catch (error) {
@@ -99,6 +97,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/goals/:id", async (req, res) => {
     try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
       const { id } = req.params;
       const updates = req.body;
       const goal = await storage.updateGoal(id, updates);
@@ -113,6 +114,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/goals/:id", async (req, res) => {
     try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
       const { id } = req.params;
       const deleted = await storage.deleteGoal(id);
       if (!deleted) {
@@ -127,11 +131,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Journal routes
   app.get("/api/journal", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      const entries = await storage.getJournalEntries(user.id);
+      const entries = await storage.getJournalEntries(req.user.id);
       res.json(entries);
     } catch (error) {
       res.status(500).json({ error: "Failed to get journal entries" });
@@ -140,12 +143,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/journal", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      
-      const data = insertJournalEntrySchema.parse({ ...req.body, userId: user.id });
+
+      const data = insertJournalEntrySchema.parse({ ...req.body, userId: req.user.id });
       const entry = await storage.createJournalEntry(data);
       res.json(entry);
     } catch (error) {
@@ -156,11 +158,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Progress routes
   app.get("/api/progress", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      const entries = await storage.getProgressEntries(user.id);
+      const entries = await storage.getProgressEntries(req.user.id);
       res.json(entries);
     } catch (error) {
       res.status(500).json({ error: "Failed to get progress entries" });
@@ -169,12 +170,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/progress", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      
-      const data = insertProgressEntrySchema.parse({ ...req.body, userId: user.id });
+
+      const data = insertProgressEntrySchema.parse({ ...req.body, userId: req.user.id });
       const entry = await storage.createProgressEntry(data);
       res.json(entry);
     } catch (error) {
@@ -185,11 +185,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Insights routes
   app.get("/api/insights", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      const insights = await storage.getInsights(user.id);
+      const insights = await storage.getInsights(req.user.id);
       res.json(insights);
     } catch (error) {
       res.status(500).json({ error: "Failed to get insights" });
@@ -198,12 +197,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/insights", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      
-      const data = insertInsightSchema.parse({ ...req.body, userId: user.id });
+
+      const data = insertInsightSchema.parse({ ...req.body, userId: req.user.id });
       const insight = await storage.createInsight(data);
       res.json(insight);
     } catch (error) {
@@ -214,11 +212,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Today Tasks routes
   app.get("/api/today-tasks", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      const tasks = await storage.getTodayTasks(user.id);
+      const tasks = await storage.getTodayTasks(req.user.id);
       res.json(tasks);
     } catch (error) {
       res.status(500).json({ error: "Failed to get today tasks" });
@@ -227,12 +224,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/today-tasks", async (req, res) => {
     try {
-      const user = await storage.getUserByUsername("demo");
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
       }
-      
-      const data = insertTodayTaskSchema.parse({ ...req.body, userId: user.id });
+
+      const data = insertTodayTaskSchema.parse({ ...req.body, userId: req.user.id });
       const task = await storage.createTodayTask(data);
       res.json(task);
     } catch (error) {
@@ -242,6 +238,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/today-tasks/:id", async (req, res) => {
     try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
       const { id } = req.params;
       const updates = req.body;
       const task = await storage.updateTodayTask(id, updates);
@@ -256,6 +255,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/today-tasks/:id", async (req, res) => {
     try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
       const { id } = req.params;
       const deleted = await storage.deleteTodayTask(id);
       if (!deleted) {
