@@ -1,0 +1,76 @@
+Objetivo: Reestruturar e finalizar o aplicativo "Eu, OS" usando React e Tailwind CSS. O aplicativo é um Sistema Operacional Pessoal, uma interface de alta performance para o usuário analisar, gerenciar e otimizar todas as facetas da sua vida.
+
+Filosofia Central: Dados, não drama. A interface deve ser reativa, limpa e incrivelmente densa em informação, sem ser poluída. A estética é de um "Clean Cyberpunk" ou "Data-Centric Design". O foco é em visualizações de dados acionáveis, tipografia nítida e uma experiência de usuário que transmite controle e eficiência. Animações (com Framer Motion) devem ser rápidas e funcionais, como o boot de um sistema.
+
+Estrutura e Componentes Principais:
+1. Tela Principal: O "Mainframe" (Dashboard)
+
+Componente Central: Um "Core" pulsante no centro da tela. Dele, saem 6 "circuitos" principais de dados, cada um representando um Módulo da vida (ex: Módulo_Saúde, Módulo_Mente, Módulo_Carreira, etc.).
+
+Visualização de Dados: A espessura e a velocidade da animação dos circuitos mudam em tempo real com base na quantidade de dados entrando em cada módulo naquele dia.
+
+HUD de Status: Ao redor do Core, exibir widgets de status crítico: "Nível de Energia" (baseado nas horas de sono), "Progresso da Meta Principal" e "Última Sincronização de Dados".
+
+Gráfico de Fluxo: Em vez de um gráfico de radar, um gráfico de Sankey mostrando como o seu "tempo" (dos eventos do Google Calendar) foi distribuído entre os módulos na última semana.
+
+2. Tela Central: O "Terminal" (Sua Linha da Vida)
+
+O feed cronológico agora tem a estética de um log de sistema ou um terminal de comandos.
+
+Entradas de Sistema (Automáticas): [14:30:15] SYNC_STRAVA: Corrida de 5.02km concluída. Módulo_Saúde atualizado.
+
+Entradas do Usuário ("Registros"): Um botão + abre um modal para criar um "Registro". Nele, o usuário faz upload de fotos/vídeos, escreve uma nota e atribui a um ou mais Módulos. A entrada aparece como: [19:45:01] USER_LOG: Jantar com a equipe. +3 fotos. Módulos: [Carreira, Conexões].
+
+É funcional, pesquisável e a adição de fotos traz o elemento humano para dentro do sistema.
+
+3. Tela "Matriz de Conexões"
+
+O nome e conceito são perfeitos, vamos aprimorar a execução.
+
+A visualização deve ser um mapa de topologia de rede. O "Core" do usuário no centro, conectado aos nós das APIs (Google, Spotify, Steam).
+
+Feedback Visual: Quando uma sincronização acontece, o nó correspondente e o circuito que o conecta ao Core brilham e pulsam. Isso dá um feedback vivo de que o sistema está funcionando.
+
+4. Módulo de Análise (Insights com Gemini)
+
+Chamado de "Processador Cognitivo".
+
+A interface é um campo de texto, como um prompt de comando. O usuário pode digitar perguntas em linguagem natural:
+
+"Qual foi meu mês mais produtivo na Carreira?"
+
+"Existe uma correlação entre minhas horas de sono e meus treinos?"
+
+"Me dê um resumo dos meus gastos criativos em Julho."
+
+O backend envia os dados relevantes e a pergunta para a API do Gemini. A resposta é exibida como o output de um processo, de forma clara e estruturada.
+
+5. Nova Feature Essencial: A "Paleta de Comandos"
+
+Como funciona: Uma barra de busca e ação universal, acionada pela tecla de atalho Ctrl+K (ou um botão na UI).
+
+Ações: De qualquer lugar do app, o usuário pode digitar:
+
+> Adicionar Registro: (abre o modal de novo post)
+
+> Buscar: "viagem para a praia" (busca na sua Linha da Vida)
+
+> Ver Módulo: Saúde (navega direto para a tela do módulo de saúde)
+
+> Iniciar Foco: 25min (inicia um timer Pomodoro)
+
+Esta é a feature "power user" definitiva. Transforma o uso do app em algo rápido e eficiente, reforçando a sensação de ser um sistema operacional.
+
+Tecnologia e Execução:
+
+Frontend: React.
+
+Estilização: Tailwind CSS.
+
+Animações: Framer Motion (para transições de tela, pulsações do Core e fluxos de dados).
+
+Gráficos: Recharts ou D3.js para o gráfico de Sankey e outras visualizações.
+
+Backend/DB: Supabase ou Firebase (autenticação, armazenamento de arquivos e banco de dados).
+
+Este prompt remove a ambiguidade, injeta a estética "tech" no núcleo do projeto e introduz funcionalidades que criam um "punch" inegável. Estamos construindo uma ferramenta de poder, não um diário passivo. É o seu OS.

@@ -4,23 +4,23 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-import Constellation from "@/pages/constellation";
-import LifeLine from "@/pages/lifeline";
+import Mainframe from "@/pages/mainframe";
+import Terminal from "@/pages/terminal";
 import Matrix from "@/pages/matrix";
-import Capsules from "@/pages/capsules";
+import Processor from "@/pages/processor";
 import Profile from "@/pages/profile";
 import Navigation from "@/components/layout/navigation";
 import BottomNav from "@/components/layout/bottom-nav";
 
 function Router() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900">
+    <div className="min-h-screen bg-black">
       <Navigation />
       <Switch>
-        <Route path="/" component={Constellation} />
-        <Route path="/lifeline" component={LifeLine} />
+        <Route path="/" component={Mainframe} />
+        <Route path="/terminal" component={Terminal} />
         <Route path="/matrix" component={Matrix} />
-        <Route path="/capsules" component={Capsules} />
+        <Route path="/processor" component={Processor} />
         <Route path="/profile" component={Profile} />
         <Route component={NotFound} />
       </Switch>

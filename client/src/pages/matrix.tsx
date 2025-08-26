@@ -163,7 +163,7 @@ export default function Matrix() {
   const totalDataPoints = connections.reduce((sum, conn) => sum + (conn.dataPoints || 0), 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900">
+    <div className="min-h-screen bg-black text-green-400">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
         {/* Header */}
         <motion.div
@@ -171,18 +171,18 @@ export default function Matrix() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
-          <h1 className="text-4xl md:text-5xl font-light text-white mb-4">The Matrix</h1>
-          <p className="text-xl text-slate-300 font-light">
-            Connect your digital ecosystem
+          <h1 className="text-4xl font-bold font-mono tracking-wider text-green-400 mb-4">CONNECTION_MATRIX</h1>
+          <p className="text-gray-400 font-mono text-sm">
+            Network topology visualization
           </p>
           <div className="mt-6 flex justify-center space-x-8">
             <div className="text-center">
-              <div className="text-3xl font-light text-white">{connectedServices}</div>
-              <div className="text-sm text-slate-400 uppercase tracking-wider">Connected</div>
+              <div className="text-3xl font-bold font-mono text-green-400">{connectedServices}</div>
+              <div className="text-xs text-gray-400 uppercase tracking-wider font-mono">Connected</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-light text-white">{totalDataPoints.toLocaleString()}</div>
-              <div className="text-sm text-slate-400 uppercase tracking-wider">Data Points</div>
+              <div className="text-3xl font-bold font-mono text-green-400">{totalDataPoints.toLocaleString()}</div>
+              <div className="text-xs text-gray-400 uppercase tracking-wider font-mono">Data Points</div>
             </div>
           </div>
         </motion.div>
@@ -196,11 +196,11 @@ export default function Matrix() {
             transition={{ duration: 0.8, type: "spring" }}
             className="absolute z-20"
           >
-            <div className="w-20 h-20 bg-gradient-to-br from-purple-500 via-pink-500 to-indigo-500 rounded-full flex items-center justify-center shadow-2xl border-4 border-white/20">
-              <Users className="h-8 w-8 text-white" />
+            <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-cyan-400 rounded-lg flex items-center justify-center shadow-2xl border-4 border-green-300">
+              <Users className="h-8 w-8 text-black" />
             </div>
-            <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 text-white text-sm font-medium">
-              You
+            <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 text-green-400 text-sm font-mono">
+              CORE_NODE
             </div>
           </motion.div>
 
@@ -228,7 +228,7 @@ export default function Matrix() {
                 {/* Data Flow Animation */}
                 {connection.connected && (
                   <motion.div
-                    className="absolute bg-gradient-to-r from-transparent via-purple-400 to-transparent h-px opacity-60"
+                    className="absolute bg-gradient-to-r from-transparent via-green-400 to-transparent h-px opacity-60"
                     style={{
                       width: Math.sqrt(position.x ** 2 + position.y ** 2),
                       transform: `rotate(${Math.atan2(position.y, position.x)}rad)`,
@@ -238,7 +238,7 @@ export default function Matrix() {
                     }}
                   >
                     <motion.div
-                      className="absolute w-2 h-2 bg-purple-400 rounded-full"
+                      className="absolute w-2 h-2 bg-green-400 rounded-full"
                       animate={{
                         x: [0, Math.sqrt(position.x ** 2 + position.y ** 2)],
                       }}
@@ -254,10 +254,10 @@ export default function Matrix() {
                 
                 {/* Connection Node */}
                 <div 
-                  className={`w-16 h-16 rounded-full flex items-center justify-center shadow-xl border-2 transition-all duration-300 ${
+                  className={`w-16 h-16 rounded-lg flex items-center justify-center shadow-xl border-2 transition-all duration-300 ${
                     connection.connected
-                      ? `bg-gradient-to-br from-${connection.color}-400 to-${connection.color}-600 border-white/30`
-                      : 'bg-white/10 border-white/20'
+                      ? 'bg-gray-900 border-green-400'
+                      : 'bg-gray-800 border-gray-600'
                   }`}
                 >
                   <Icon className={`h-6 w-6 ${connection.connected ? 'text-white' : 'text-slate-400'}`} />
@@ -279,8 +279,8 @@ export default function Matrix() {
                 </div>
 
                 {/* Service Name */}
-                <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-white text-xs font-medium text-center whitespace-nowrap">
-                  {connection.name}
+                <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-green-400 text-xs font-mono text-center whitespace-nowrap">
+                  {connection.name.toUpperCase()}
                 </div>
               </motion.div>
             );

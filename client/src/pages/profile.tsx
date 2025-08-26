@@ -130,9 +130,8 @@ export default function Profile() {
             </div>
           </CardContent>
         </Card>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Statistics */}
         <div className="space-y-6">
           <h2 className="text-xl font-semibold text-slate-800">Statistics</h2>
@@ -222,7 +221,8 @@ export default function Profile() {
             </div>
           </div>
         </div>
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
   );
 }
