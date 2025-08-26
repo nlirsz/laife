@@ -192,7 +192,7 @@ export default function Profile() {
               Ver Todas
             </Button>
           </div>
-          
+
           {masonryItems.length > 0 ? (
             <Masonry
               items={masonryItems}

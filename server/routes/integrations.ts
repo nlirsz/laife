@@ -3,29 +3,30 @@ import { ApiIntegrationService } from "../config/api-integrations";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth";
 
 function getUserCredentials(user: any) {
+  const safeUser = user || {};
   return {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID || '',
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-      refreshToken: user.googleRefreshToken || '',
-      accessToken: user.googleAccessToken || '',
+      refreshToken: safeUser.googleRefreshToken || '',
+      accessToken: safeUser.googleAccessToken || '',
       apiKey: process.env.GOOGLE_API_KEY || ''
     },
     spotify: {
       clientId: process.env.SPOTIFY_CLIENT_ID || '',
       clientSecret: process.env.SPOTIFY_CLIENT_SECRET || '',
-      accessToken: user.spotifyAccessToken || '',
-      refreshToken: user.spotifyRefreshToken || ''
+      accessToken: safeUser.spotifyAccessToken || '',
+      refreshToken: safeUser.spotifyRefreshToken || ''
     },
     steam: {
-      apiKey: user.steamApiKey || process.env.STEAM_API_KEY || '',
-      steamId: user.steamId || ''
+      apiKey: safeUser.steamApiKey || process.env.STEAM_API_KEY || '',
+      steamId: safeUser.steamId || ''
     },
     strava: {
       clientId: process.env.STRAVA_CLIENT_ID || '',
       clientSecret: process.env.STRAVA_CLIENT_SECRET || '',
-      accessToken: user.stravaAccessToken || '',
-      refreshToken: user.stravaRefreshToken || ''
+      accessToken: safeUser.stravaAccessToken || '',
+      refreshToken: safeUser.stravaRefreshToken || ''
     }
   };
 }
@@ -138,7 +139,22 @@ export function registerIntegrationRoutes(app: Express) {
   app.get("/api/integrations/spotify/recently-played", async (req, res) => {
     try {
       // TODO: Implement Spotify integration
-      const spotifyData = { recentTracks: [], topArtists: [] };
+      const spotifyData = {
+        items: [
+          {
+            track: {
+              name: "Blinding Lights",
+              artists: [{ name: "The Weeknd" }]
+            }
+          },
+          {
+            track: {
+              name: "Watermelon Sugar", 
+              artists: [{ name: "Harry Styles" }]
+            }
+          }
+        ]
+      };
       res.json(spotifyData);
     } catch (error) {
       console.error('Spotify integration error:', error);
@@ -161,7 +177,20 @@ export function registerIntegrationRoutes(app: Express) {
   app.get("/api/integrations/steam/recent-games", async (req, res) => {
     try {
       // TODO: Implement Steam integration
-      const steamData = { recentGames: [], achievements: [] };
+      const steamData = [
+        { 
+          name: "Counter-Strike 2", 
+          appid: 730,
+          playtime_2weeks: 420,
+          playtime_forever: 15000
+        },
+        { 
+          name: "Cyberpunk 2077", 
+          appid: 1091500,
+          playtime_2weeks: 180,
+          playtime_forever: 8500
+        }
+      ];
       res.json(steamData);
     } catch (error) {
       console.error('Steam integration error:', error);
@@ -173,7 +202,22 @@ export function registerIntegrationRoutes(app: Express) {
   app.get("/api/integrations/strava/activities", async (req, res) => {
     try {
       // TODO: Implement Strava integration
-      const stravaData = { recentActivities: [], stats: {} };
+      const stravaData = [
+        { 
+          name: "Morning Run", 
+          type: "Run", 
+          distance: 5000,
+          moving_time: 1800,
+          start_date: new Date().toISOString()
+        },
+        { 
+          name: "Bike Ride", 
+          type: "Ride", 
+          distance: 15000,
+          moving_time: 3600,
+          start_date: new Date(Date.now() - 86400000).toISOString()
+        }
+      ];
       res.json(stravaData);
     } catch (error) {
       console.error('Strava integration error:', error);

@@ -1,151 +1,133 @@
-import React, { useRef, useEffect, useState } from "react";
-import { motion } from "framer-motion";
 
-interface Badge {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
-}
+import React from 'react';
+import { Card } from './card';
+import { Badge } from './badge';
+import { Button } from './button';
+import { Avatar, AvatarImage, AvatarFallback } from './avatar';
+import { MessageCircle, Mail, Github, Linkedin, Globe, MapPin } from 'lucide-react';
 
 interface ProfileCardProps {
-  avatarUrl: string;
   name: string;
-  title: string;
-  handle: string;
-  status: "Online" | "Offline" | "Away";
-  badges: Badge[];
+  role: string;
+  bio?: string;
+  avatar?: string;
+  username: string;
+  status?: 'online' | 'offline' | 'away';
+  location?: string;
+  website?: string;
+  github?: string;
+  linkedin?: string;
+  email?: string;
   className?: string;
-  enableTilt?: boolean;
 }
 
 export function ProfileCard({
-  avatarUrl,
   name,
-  title, 
-  handle,
-  status,
-  badges,
-  className = "",
-  enableTilt = true,
+  role,
+  bio,
+  avatar,
+  username,
+  status = 'online',
+  location,
+  website,
+  github,
+  linkedin,
+  email,
+  className = ""
 }: ProfileCardProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [rotateX, setRotateX] = useState(0);
-  const [rotateY, setRotateY] = useState(0);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!enableTilt || !cardRef.current) return;
-    
-    const card = cardRef.current;
-    const rect = card.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const mouseX = e.clientX - centerX;
-    const mouseY = e.clientY - centerY;
-
-    const rotateXValue = (mouseY / (rect.height / 2)) * -10;
-    const rotateYValue = (mouseX / (rect.width / 2)) * 10;
-
-    setRotateX(rotateXValue);
-    setRotateY(rotateYValue);
+  const getStatusColor = () => {
+    switch (status) {
+      case 'online': return 'bg-green-500';
+      case 'away': return 'bg-yellow-500';
+      case 'offline': return 'bg-gray-400';
+      default: return 'bg-green-500';
+    }
   };
-
-  const handleMouseLeave = () => {
-    setRotateX(0);
-    setRotateY(0);
-  };
-
-  const statusColor = {
-    Online: "bg-green-500",
-    Away: "bg-yellow-500", 
-    Offline: "bg-gray-500"
-  }[status];
 
   return (
-    <motion.div
-      ref={cardRef}
-      className={`relative w-80 h-96 rounded-2xl overflow-hidden cursor-pointer ${className}`}
-      style={{
-        perspective: "1000px",
-        transformStyle: "preserve-3d"
-      }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      animate={{
-        rotateX,
-        rotateY,
-      }}
-      transition={{
-        type: "spring",
-        stiffness: 300,
-        damping: 30,
-      }}
-    >
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 via-blue-600/20 to-cyan-400/20" />
+    <Card className={`max-w-sm mx-auto overflow-hidden bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 border-slate-700 ${className}`}>
+      {/* Background glow effect */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-purple-500/10 opacity-50" />
       
-      {/* Glass effect */}
-      <div className="absolute inset-0 bg-white/10 backdrop-blur-md border border-white/20" />
-      
-      {/* Grain texture overlay */}
-      <div className="absolute inset-0 opacity-30">
-        <svg width="100%" height="100%">
-          <filter id="noise">
-            <feTurbulence baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>
-            <feColorMatrix type="saturate" values="0"/>
-          </filter>
-          <rect width="100%" height="100%" filter="url(#noise)" opacity="0.1"/>
-        </svg>
-      </div>
-
-      {/* Content */}
-      <div className="relative h-full p-6 flex flex-col">
-        {/* Avatar section */}
-        <div className="flex-1 flex items-center justify-center">
-          <div className="relative">
-            <img
-              src={avatarUrl}
-              alt={name}
-              className="w-24 h-24 rounded-full border-4 border-white/30 shadow-xl"
-            />
-            <div className={`absolute -bottom-1 -right-1 w-6 h-6 ${statusColor} rounded-full border-2 border-white`} />
+      {/* Main content */}
+      <div className="relative p-6 space-y-4">
+        {/* Avatar and name section */}
+        <div className="text-center space-y-3">
+          <div className="relative mx-auto w-24 h-24">
+            <Avatar className="w-24 h-24 border-2 border-blue-400/50">
+              <AvatarImage src={avatar} alt={name} />
+              <AvatarFallback className="bg-slate-800 text-white text-xl">
+                {name.split(' ').map(n => n[0]).join('').toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className={`absolute bottom-1 right-1 w-4 h-4 ${getStatusColor()} rounded-full border-2 border-slate-900`} />
+          </div>
+          
+          <div className="space-y-1">
+            <h3 className="text-xl font-bold text-white">{name}</h3>
+            <p className="text-blue-300 font-medium">{role}</p>
+            {bio && <p className="text-slate-300 text-sm">{bio}</p>}
           </div>
         </div>
 
-        {/* User info */}
-        <div className="text-center space-y-1 mb-4">
-          <h3 className="text-xl font-bold text-white">{name}</h3>
-          <p className="text-white/70 text-sm">{title}</p>
-          <p className="text-white/50 text-xs">@{handle}</p>
-        </div>
-
-        {/* Badges */}
-        <div className="space-y-3">
-          <h4 className="text-white/80 text-sm font-medium">Conquistas</h4>
-          <div className="flex flex-wrap gap-2">
-            {badges.map((badge) => (
-              <motion.div
-                key={badge.id}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20"
-                whileHover={{ scale: 1.05 }}
-                transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              >
-                <span className="text-sm">{badge.icon}</span>
-                <span className="text-xs text-white/80">{badge.name}</span>
-              </motion.div>
-            ))}
+        {/* Status and location */}
+        <div className="flex items-center justify-center space-x-4">
+          <div className="flex items-center space-x-2">
+            <Badge variant="secondary" className="bg-slate-800/50 text-slate-300 border-slate-600">
+              @{username}
+            </Badge>
+            <Badge 
+              variant="outline" 
+              className={`border-current ${status === 'online' ? 'text-green-400' : status === 'away' ? 'text-yellow-400' : 'text-gray-400'}`}
+            >
+              {status}
+            </Badge>
           </div>
         </div>
 
-        {/* Contact button */}
-        <motion.button
-          className="mt-4 w-full py-2 px-4 bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/30 rounded-lg text-white font-medium transition-all duration-200"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          Contato
-        </motion.button>
+        {location && (
+          <div className="flex items-center justify-center space-x-1 text-slate-400">
+            <MapPin className="w-4 h-4" />
+            <span className="text-sm">{location}</span>
+          </div>
+        )}
+
+        {/* Action buttons */}
+        <div className="flex space-x-2">
+          <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
+            <MessageCircle className="w-4 h-4 mr-2" />
+            Message
+          </Button>
+          <Button variant="outline" className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-800">
+            <Mail className="w-4 h-4 mr-2" />
+            Contact
+          </Button>
+        </div>
+
+        {/* Social links */}
+        <div className="flex justify-center space-x-3 pt-2">
+          {github && (
+            <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white">
+              <Github className="w-4 h-4" />
+            </Button>
+          )}
+          {linkedin && (
+            <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white">
+              <Linkedin className="w-4 h-4" />
+            </Button>
+          )}
+          {website && (
+            <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white">
+              <Globe className="w-4 h-4" />
+            </Button>
+          )}
+          {email && (
+            <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white">
+              <Mail className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </div>
-    </motion.div>
+    </Card>
   );
 }
