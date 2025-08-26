@@ -8,7 +8,7 @@ import RecentActivity from "@/components/dashboard/recent-activity";
 import InsightsSection from "@/components/dashboard/insights-section";
 import JournalSection from "@/components/dashboard/journal-section";
 import FloatingActionButton from "@/components/dashboard/floating-action-button";
-import IntegrationDashboard from "@/components/dashboard/integration-dashboard"; // Assuming this component exists
+import IntegrationDashboard from "@/components/integrations/integration-dashboard";
 import { User, LifeArea } from "@shared/schema";
 
 export default function Dashboard() {
