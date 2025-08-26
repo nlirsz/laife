@@ -2,9 +2,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import ConnectionStatus from "./connection-status";
 import { 
   Activity, Calendar, Music, Gamepad2, Mountain, 
-  Youtube, Dumbbell, Clock, TrendingUp, RefreshCw 
+  Youtube, Dumbbell, Clock, TrendingUp, RefreshCw, Settings 
 } from "lucide-react";
 import { 
   useDashboardData, 
@@ -60,7 +61,7 @@ export default function IntegrationDashboard() {
             <CardTitle className="flex items-center gap-2 text-sm font-medium">
               <Calendar className="h-4 w-4 text-blue-600" />
               Google Calendar
-              <Badge variant="outline" className="text-xs">Connected</Badge>
+              <ConnectionStatus status={calendarData ? 'active' : 'inactive'} />
             </CardTitle>
           </CardHeader>
           <CardContent>

@@ -10,7 +10,9 @@ import {
   insertTodayTaskSchema,
   insertUserSchema
 } from "@shared/schema";
+import { registerInsightRoutes } from "./routes/insights";
 import { registerIntegrationRoutes } from "./routes/integrations";
+import { registerAuthRoutes } from "./routes/auth";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -19,7 +21,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/register", async (req, res) => {
     try {
       const { username, name, email, password } = req.body;
-      
+
       if (!username || !name || !email || !password) {
         return res.status(400).json({ error: "All fields are required" });
       }
@@ -32,7 +34,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Hash password
       const hashedPassword = await bcrypt.hash(password, 10);
-      
+
       // Create user
       const userData = insertUserSchema.parse({
         username,
@@ -40,9 +42,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email,
         password: hashedPassword
       });
-      
+
       const user = await storage.createUser(userData);
-      
+
       // Generate JWT token
       const token = jwt.sign(
         { userId: user.id, email: user.email },
@@ -60,7 +62,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/login", async (req, res) => {
     try {
       const { email, password } = req.body;
-      
+
       if (!email || !password) {
         return res.status(400).json({ error: "Email and password are required" });
       }
@@ -358,7 +360,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Register integration routes
+  registerInsightRoutes(app);
   registerIntegrationRoutes(app);
+  registerAuthRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
