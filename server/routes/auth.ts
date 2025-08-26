@@ -1,8 +1,7 @@
 
 import type { Express } from "express";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth";
-import { db, insertUserSchema, users } from "../storage";
-import { eq } from "drizzle-orm";
+import { storage } from "../storage";
 
 const OAUTH_CONFIGS = {
   google: {
@@ -100,15 +99,12 @@ export function registerAuthRoutes(app: Express) {
 
       // Salvar ou atualizar tokens do usuário
       // Assumindo que temos o userId em sessão ou cookie
-      const userId = req.session?.userId || 1; // Temporário
+      const userId = req.session?.userId || "demo-user-id"; // Usando ID do usuário demo
 
-      await db.update(users)
-        .set({
-          googleAccessToken: tokens.access_token,
-          googleRefreshToken: tokens.refresh_token,
-          updatedAt: new Date()
-        })
-        .where(eq(users.id, userId));
+      await storage.updateUserTokens(userId, {
+        googleAccessToken: tokens.access_token,
+        googleRefreshToken: tokens.refresh_token
+      });
 
       res.send(`
         <script>
@@ -172,15 +168,12 @@ export function registerAuthRoutes(app: Express) {
         throw new Error(tokens.error_description);
       }
 
-      const userId = req.session?.userId || 1;
+      const userId = req.session?.userId || "demo-user-id";
 
-      await db.update(users)
-        .set({
-          spotifyAccessToken: tokens.access_token,
-          spotifyRefreshToken: tokens.refresh_token,
-          updatedAt: new Date()
-        })
-        .where(eq(users.id, userId));
+      await storage.updateUserTokens(userId, {
+        spotifyAccessToken: tokens.access_token,
+        spotifyRefreshToken: tokens.refresh_token
+      });
 
       res.send(`
         <script>
@@ -243,15 +236,12 @@ export function registerAuthRoutes(app: Express) {
         throw new Error(tokens.error_description);
       }
 
-      const userId = req.session?.userId || 1;
+      const userId = req.session?.userId || "demo-user-id";
 
-      await db.update(users)
-        .set({
-          stravaAccessToken: tokens.access_token,
-          stravaRefreshToken: tokens.refresh_token,
-          updatedAt: new Date()
-        })
-        .where(eq(users.id, userId));
+      await storage.updateUserTokens(userId, {
+        stravaAccessToken: tokens.access_token,
+        stravaRefreshToken: tokens.refresh_token
+      });
 
       res.send(`
         <script>
@@ -279,13 +269,10 @@ export function registerAuthRoutes(app: Express) {
         return res.status(400).json({ error: "Steam ID and API Key are required" });
       }
 
-      await db.update(users)
-        .set({
-          steamId,
-          steamApiKey: apiKey,
-          updatedAt: new Date()
-        })
-        .where(eq(users.id, req.user!.id));
+      await storage.updateUserTokens(req.user!.id, {
+        steamId,
+        steamApiKey: apiKey
+      });
 
       res.json({ success: true });
     } catch (error) {
@@ -300,13 +287,11 @@ export function registerAuthRoutes(app: Express) {
       const { service } = req.params;
       const userId = req.user!.id;
 
-      const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      const userData = await storage.getUser(userId);
       
-      if (!user.length) {
+      if (!userData) {
         return res.status(404).json({ error: "User not found" });
       }
-
-      const userData = user[0];
       let connected = false;
 
       switch (service) {
@@ -339,32 +324,30 @@ export function registerAuthRoutes(app: Express) {
       const { service } = req.params;
       const userId = req.user!.id;
 
-      const updateData: any = { updatedAt: new Date() };
+      const updateData: any = {};
 
       switch (service) {
         case 'google-fit':
         case 'google-calendar':
         case 'youtube':
-          updateData.googleAccessToken = null;
-          updateData.googleRefreshToken = null;
+          updateData.googleAccessToken = undefined;
+          updateData.googleRefreshToken = undefined;
           break;
         case 'spotify':
-          updateData.spotifyAccessToken = null;
-          updateData.spotifyRefreshToken = null;
+          updateData.spotifyAccessToken = undefined;
+          updateData.spotifyRefreshToken = undefined;
           break;
         case 'steam':
-          updateData.steamId = null;
-          updateData.steamApiKey = null;
+          updateData.steamId = undefined;
+          updateData.steamApiKey = undefined;
           break;
         case 'strava':
-          updateData.stravaAccessToken = null;
-          updateData.stravaRefreshToken = null;
+          updateData.stravaAccessToken = undefined;
+          updateData.stravaRefreshToken = undefined;
           break;
       }
 
-      await db.update(users)
-        .set(updateData)
-        .where(eq(users.id, userId));
+      await storage.updateUserTokens(userId, updateData);
 
       res.json({ success: true });
     } catch (error) {
