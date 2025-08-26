@@ -14,7 +14,7 @@ import BottomNav from "@/components/layout/bottom-nav";
 
 function Router() {
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <Navigation />
       <Switch>
         <Route path="/" component={Mainframe} />
