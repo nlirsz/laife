@@ -30,12 +30,12 @@ interface MagicBentoProps {
 export function MagicBento({
   items,
   textAutoHide = true,
-  enableStars = true,
+  enableStars = false,
   enableSpotlight = true,
   enableBorderGlow = true,
   disableAnimations = false,
-  spotlightRadius = 300,
-  particleCount = 12,
+  spotlightRadius = 500,
+  particleCount = 0,
   enableTilt = false,
   glowColor = "132, 0, 255",
   clickEffect = true,
@@ -80,7 +80,7 @@ export function MagicBento({
       {/* Spotlight effect */}
       {enableSpotlight && !disableAnimations && (
         <div
-          className="absolute pointer-events-none z-0 rounded-full transition-opacity duration-300"
+          className="absolute pointer-events-none z-0 rounded-full transition-opacity duration-900"
           style={{
             left: mousePosition.x - spotlightRadius / 2,
             top: mousePosition.y - spotlightRadius / 2,
@@ -232,11 +232,11 @@ function BentoCard({
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="absolute w-1 h-1 bg-white rounded-full opacity-5 animate-pulse"
+              className="absolute w-1 h-1 bg-white rounded-full opacity-0 animate-pulse"
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 2}s`,
+                animationDelay: `${Math.random() * 10}s`,
                 animationDuration: `${4 + Math.random() * 4}s`,
               }}
             />
