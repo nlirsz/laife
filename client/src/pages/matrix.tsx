@@ -1,10 +1,12 @@
 
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import ConnectionStatus from "@/components/integrations/connection-status";
 import IntegrationDashboard from "@/components/integrations/integration-dashboard";
+import { useConnections } from "@/hooks/use-connections";
 import { 
   Wifi, 
   Activity, 
@@ -19,73 +21,115 @@ import {
   Shield
 } from "lucide-react";
 
-const integrations = [
+const availableIntegrations = [
   {
     id: 'google-fit',
     name: 'Google Fit',
     description: 'Sincronize dados de fitness e atividade física',
     icon: Activity,
-    category: 'health',
-    status: 'inactive' as const,
-    features: ['Passos diários', 'Calorias queimadas', 'Distância percorrida']
+    category: 'health' as const,
+    features: ['Passos diários', 'Calorias queimadas', 'Distância percorrida'],
+    authUrl: '/api/auth/google'
   },
   {
     id: 'google-calendar',
     name: 'Google Calendar',
     description: 'Integre seus eventos e compromissos',
     icon: Calendar,
-    category: 'productivity',
-    status: 'active' as const,
-    features: ['Eventos próximos', 'Lembretes', 'Análise de tempo']
+    category: 'productivity' as const,
+    features: ['Eventos próximos', 'Lembretes', 'Análise de tempo'],
+    authUrl: '/api/auth/google'
   },
   {
     id: 'spotify',
     name: 'Spotify',
     description: 'Conecte sua música e hábitos de escuta',
     icon: Music,
-    category: 'lifestyle',
-    status: 'active' as const,
-    features: ['Músicas mais tocadas', 'Tempo de escuta', 'Humor musical']
+    category: 'lifestyle' as const,
+    features: ['Músicas mais tocadas', 'Tempo de escuta', 'Humor musical'],
+    authUrl: '/api/auth/spotify'
   },
   {
     id: 'youtube',
     name: 'YouTube',
     description: 'Analise seu tempo e conteúdo assistido',
     icon: Youtube,
-    category: 'lifestyle',
-    status: 'inactive' as const,
-    features: ['Tempo assistido', 'Categorias preferidas', 'Produtividade']
+    category: 'lifestyle' as const,
+    features: ['Tempo assistido', 'Categorias preferidas', 'Produtividade'],
+    authUrl: '/api/auth/google'
   },
   {
     id: 'steam',
     name: 'Steam',
     description: 'Monitore suas atividades de jogos',
     icon: Gamepad2,
-    category: 'entertainment',
-    status: 'inactive' as const,
-    features: ['Tempo de jogo', 'Conquistas', 'Jogos favoritos']
+    category: 'entertainment' as const,
+    features: ['Tempo de jogo', 'Conquistas', 'Jogos favoritos'],
+    requiresKey: true
   },
   {
     id: 'strava',
     name: 'Strava',
     description: 'Acompanhe corridas e atividades esportivas',
     icon: MapPin,
-    category: 'health',
-    status: 'inactive' as const,
-    features: ['Atividades recentes', 'Performance', 'Rotas']
+    category: 'health' as const,
+    features: ['Atividades recentes', 'Performance', 'Rotas'],
+    authUrl: '/api/auth/strava'
   }
 ];
 
 const categories = {
-  health: { name: 'Saúde', color: 'bg-green-500', count: 2 },
-  productivity: { name: 'Produtividade', color: 'bg-blue-500', count: 1 },
-  lifestyle: { name: 'Estilo de Vida', color: 'bg-purple-500', count: 2 },
-  entertainment: { name: 'Entretenimento', color: 'bg-orange-500', count: 1 }
+  health: { name: 'Saúde', color: 'bg-green-600', iconColor: 'text-green-600', count: 2 },
+  productivity: { name: 'Produtividade', color: 'bg-blue-600', iconColor: 'text-blue-600', count: 1 },
+  lifestyle: { name: 'Estilo de Vida', color: 'bg-purple-600', iconColor: 'text-purple-600', count: 2 },
+  entertainment: { name: 'Entretenimento', color: 'bg-orange-600', iconColor: 'text-orange-600', count: 1 }
 };
 
 export default function Matrix() {
+  const { connections, handleConnect, handleDisconnect, checkConnectionStatus } = useConnections();
+  const [integrations, setIntegrations] = useState(availableIntegrations.map(integration => ({
+    ...integration,
+    status: 'inactive' as const
+  })));
+
+  useEffect(() => {
+    // Verificar status das conexões ao carregar
+    availableIntegrations.forEach(integration => {
+      checkConnectionStatus(integration.id);
+    });
+  }, []);
+
+  useEffect(() => {
+    // Atualizar status baseado nas conexões
+    setIntegrations(prev => prev.map(integration => {
+      const connection = connections.find(c => c.id === integration.id);
+      return {
+        ...integration,
+        status: connection?.status || 'inactive'
+      };
+    }));
+  }, [connections]);
+
   const connectedCount = integrations.filter(i => i.status === 'active').length;
   const totalCount = integrations.length;
+
+  const handleIntegrationConnect = async (integration: any) => {
+    const connectionData = {
+      ...integration,
+      connected: false,
+      status: 'inactive' as const
+    };
+    await handleConnect(connectionData);
+  };
+
+  const handleIntegrationDisconnect = async (integration: any) => {
+    const connectionData = {
+      ...integration,
+      connected: true,
+      status: 'active' as const
+    };
+    await handleDisconnect(connectionData);
+  };
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -94,11 +138,11 @@ export default function Matrix() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold flex items-center gap-2">
-              <Database className="w-8 h-8 text-blue-500" />
-              Matrix
+              <Database className="w-8 h-8 text-blue-600" />
+              Conexões
             </h1>
             <p className="text-muted-foreground">
-              Centro de conexões e integrações de dados
+              Centro de integração com serviços externos
             </p>
           </div>
           <Badge variant="outline" className="text-lg px-4 py-2">
@@ -158,7 +202,7 @@ export default function Matrix() {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-lg ${category.color} text-white`}>
+                      <div className={`p-2 rounded-lg bg-background border-2 border-current ${category.iconColor}`}>
                         <Icon className="w-5 h-5" />
                       </div>
                       <div>
@@ -193,18 +237,33 @@ export default function Matrix() {
                   <div className="flex gap-2 pt-2">
                     {integration.status === 'active' ? (
                       <>
-                        <Button variant="outline" size="sm" className="flex-1">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="flex-1"
+                          disabled={integration.status === 'loading'}
+                        >
                           <Settings className="w-4 h-4 mr-2" />
                           Configurar
                         </Button>
-                        <Button variant="destructive" size="sm">
+                        <Button 
+                          variant="destructive" 
+                          size="sm"
+                          onClick={() => handleIntegrationDisconnect(integration)}
+                          disabled={integration.status === 'loading'}
+                        >
                           Desconectar
                         </Button>
                       </>
                     ) : (
-                      <Button className="flex-1" size="sm">
+                      <Button 
+                        className="flex-1" 
+                        size="sm"
+                        onClick={() => handleIntegrationConnect(integration)}
+                        disabled={integration.status === 'loading'}
+                      >
                         <Link className="w-4 h-4 mr-2" />
-                        Conectar
+                        {integration.status === 'loading' ? 'Conectando...' : 'Conectar'}
                       </Button>
                     )}
                   </div>

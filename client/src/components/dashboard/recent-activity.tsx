@@ -15,9 +15,9 @@ export default function RecentActivity() {
   const getIcon = (type: string) => {
     switch (type) {
       case "milestone":
-        return <Star className="h-4 w-4 text-primary-600" />;
+        return <Star className="h-4 w-4 text-blue-600" />;
       case "achievement":
-        return <Check className="h-4 w-4 text-success-600" />;
+        return <Check className="h-4 w-4 text-green-600" />;
       default:
         return <Heart className="h-4 w-4 text-purple-600" />;
     }
@@ -26,11 +26,11 @@ export default function RecentActivity() {
   const getBackgroundColor = (type: string) => {
     switch (type) {
       case "milestone":
-        return "bg-primary-100";
+        return "bg-blue-100 dark:bg-blue-950";
       case "achievement":
-        return "bg-success-100";
+        return "bg-green-100 dark:bg-green-950";
       default:
-        return "bg-purple-100";
+        return "bg-purple-100 dark:bg-purple-950";
     }
   };
 
@@ -45,32 +45,8 @@ export default function RecentActivity() {
     return `${Math.floor(diffInHours / 24)} days ago`;
   };
 
-  // Mock recent progress for demonstration
-  const mockProgressEntries = [
-    {
-      id: "1",
-      title: "Completed daily meditation",
-      description: "Personal Growth • 2 hours ago",
-      type: "achievement",
-      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000)
-    },
-    {
-      id: "2", 
-      title: "Reached weekly fitness goal",
-      description: "Health • 5 hours ago",
-      type: "milestone",
-      createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000)
-    },
-    {
-      id: "3",
-      title: "Had meaningful conversation with partner",
-      description: "Relationships • Yesterday",
-      type: "progress",
-      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000)
-    }
-  ];
-
-  const recentEntries = progressEntries?.slice(0, 3) || mockProgressEntries;
+  // Dados reais do usuário
+  const recentEntries = progressEntries?.slice(0, 3) || [];
 
   if (isLoading) {
     return (
@@ -102,12 +78,12 @@ export default function RecentActivity() {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-semibold text-slate-800">Recent Progress</CardTitle>
+          <CardTitle className="text-lg font-semibold text-foreground">Progresso Recente</CardTitle>
           <Button 
             variant="ghost" 
             size="sm"
             onClick={() => setLocation("/profile")}
-            className="text-primary-600 hover:text-primary-700 text-sm font-medium"
+            className="text-blue-600 hover:text-blue-700 text-sm font-medium"
             data-testid="button-view-all-progress"
           >
             View All
@@ -121,8 +97,8 @@ export default function RecentActivity() {
               <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
                 <Check className="h-6 w-6 text-slate-400" />
               </div>
-              <p className="text-slate-600 text-sm">No recent activity</p>
-              <p className="text-slate-500 text-xs mt-1">Your progress updates will appear here</p>
+              <p className="text-muted-foreground text-sm">Nenhuma atividade recente</p>
+              <p className="text-muted-foreground text-xs mt-1">Suas atualizações de progresso aparecerão aqui</p>
             </div>
           ) : (
             recentEntries.map((entry) => (
@@ -131,10 +107,10 @@ export default function RecentActivity() {
                   {getIcon(entry.type)}
                 </div>
                 <div className="flex-1">
-                  <p className="font-medium text-slate-800" data-testid={`text-progress-title-${entry.id}`}>
+                  <p className="font-medium text-foreground" data-testid={`text-progress-title-${entry.id}`}>
                     {entry.title}
                   </p>
-                  <p className="text-sm text-slate-500" data-testid={`text-progress-description-${entry.id}`}>
+                  <p className="text-sm text-muted-foreground" data-testid={`text-progress-description-${entry.id}`}>
                     {entry.description || `${entry.type} • ${formatTimeAgo(entry.createdAt)}`}
                   </p>
                 </div>

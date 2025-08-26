@@ -24,7 +24,7 @@ import Login from "./pages/login";
 
 function AuthenticatedApp() {
   const [location] = useLocation();
-  const showNavigation = !location.includes('/terminal') && !location.includes('/matrix') && !location.includes('/mainframe');
+  const showNavigation = !location.includes('/terminal') && !location.includes('/mainframe');
 
   return (
     <>

@@ -81,51 +81,51 @@ export default function Profile() {
   const unlockedAchievements = achievements.filter(a => a.unlocked);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900">
+    <div className="min-h-screen bg-background">
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-8 text-center"
         >
-          <h1 className="text-4xl font-light text-white mb-2">Your Legacy</h1>
-          <p className="text-slate-300 text-lg">The archaeologist behind the discoveries</p>
+          <h1 className="text-4xl font-semibold text-foreground mb-2">Perfil</h1>
+          <p className="text-muted-foreground text-lg">Sua jornada de crescimento pessoal</p>
         </motion.div>
 
         {/* Profile Header */}
-        <Card className="mb-8 bg-white/10 backdrop-blur-md border-white/20">
+        <Card className="mb-8">
           <CardContent className="p-6">
             <div className="flex items-center space-x-6">
               <Avatar className="h-20 w-20">
-                <AvatarFallback className="text-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+                <AvatarFallback className="text-2xl bg-blue-600 text-white">
                   {user.name.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
-                <h2 className="text-2xl font-light text-white" data-testid="text-user-name">
+                <h2 className="text-2xl font-semibold text-foreground" data-testid="text-user-name">
                   {user.name}
                 </h2>
-                <p className="text-slate-300" data-testid="text-user-email">
+                <p className="text-muted-foreground" data-testid="text-user-email">
                   {user.email}
                 </p>
                 <div className="flex items-center space-x-4 mt-3">
                   <div className="flex items-center space-x-2">
-                    <Flame className="h-4 w-4 text-orange-400" />
-                    <span className="text-sm font-medium text-white" data-testid="text-user-streak">
-                      {user.streak || 0} day streak
+                    <Flame className="h-4 w-4 text-orange-500" />
+                    <span className="text-sm font-medium text-foreground" data-testid="text-user-streak">
+                      {user.streak || 0} dias consecutivos
                     </span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Trophy className="h-4 w-4 text-yellow-400" />
-                    <span className="text-sm font-medium text-white" data-testid="text-goals-completed">
-                      {user.goalsCompletedThisMonth || 0} goals this month
+                    <Trophy className="h-4 w-4 text-yellow-500" />
+                    <span className="text-sm font-medium text-foreground" data-testid="text-goals-completed">
+                      {user.goalsCompletedThisMonth || 0} metas este mês
                     </span>
                   </div>
                 </div>
               </div>
               <Button variant="outline" data-testid="button-edit-profile">
                 <Settings className="h-4 w-4 mr-2" />
-                Edit Profile
+                Editar Perfil
               </Button>
             </div>
           </CardContent>
@@ -134,37 +134,37 @@ export default function Profile() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Statistics */}
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-slate-800">Statistics</h2>
+          <h2 className="text-xl font-semibold text-foreground">Estatísticas</h2>
           
           <div className="grid grid-cols-2 gap-4">
             <Card>
               <CardContent className="p-4 text-center">
-                <Target className="h-8 w-8 text-primary-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-slate-800">{activeGoals.length}</div>
-                <div className="text-sm text-slate-600">Active Goals</div>
+                <Target className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-foreground">{activeGoals.length}</div>
+                <div className="text-sm text-muted-foreground">Metas Ativas</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <Trophy className="h-8 w-8 text-success-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-slate-800">{completedGoals.length}</div>
-                <div className="text-sm text-slate-600">Completed Goals</div>
+                <Trophy className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-foreground">{completedGoals.length}</div>
+                <div className="text-sm text-muted-foreground">Metas Concluídas</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
                 <Calendar className="h-8 w-8 text-orange-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-slate-800">
-                  {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                <div className="text-2xl font-bold text-foreground">
+                  {new Date(user.createdAt).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}
                 </div>
-                <div className="text-sm text-slate-600">Member Since</div>
+                <div className="text-sm text-muted-foreground">Membro desde</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
                 <Flame className="h-8 w-8 text-red-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-slate-800">{user.streak}</div>
-                <div className="text-sm text-slate-600">Day Streak</div>
+                <div className="text-2xl font-bold text-foreground">{user.streak}</div>
+                <div className="text-sm text-muted-foreground">Dias Consecutivos</div>
               </CardContent>
             </Card>
           </div>
@@ -172,31 +172,31 @@ export default function Profile() {
 
         {/* Achievements */}
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-slate-800">Achievements</h2>
+          <h2 className="text-xl font-semibold text-foreground">Conquistas</h2>
           
           <div className="space-y-3">
             {achievements.map((achievement, index) => (
               <Card 
                 key={index} 
-                className={achievement.unlocked ? "bg-gradient-to-r from-success-50 to-blue-50 border-success-200" : "opacity-60"}
+                className={achievement.unlocked ? "bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800" : "opacity-60"}
               >
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-4">
                     <div className="text-2xl">{achievement.icon}</div>
                     <div className="flex-1">
-                      <h3 className="font-medium text-slate-800" data-testid={`text-achievement-${index}`}>
+                      <h3 className="font-medium text-foreground" data-testid={`text-achievement-${index}`}>
                         {achievement.name}
                       </h3>
-                      <p className="text-sm text-slate-600">{achievement.description}</p>
+                      <p className="text-sm text-muted-foreground">{achievement.description}</p>
                       {achievement.unlocked && achievement.date && (
-                        <p className="text-xs text-success-600 mt-1">
-                          Unlocked {new Date(achievement.date).toLocaleDateString()}
+                        <p className="text-xs text-green-600 mt-1">
+                          Desbloqueado em {new Date(achievement.date).toLocaleDateString('pt-BR')}
                         </p>
                       )}
                     </div>
                     {achievement.unlocked && (
-                      <Badge className="bg-success-500 hover:bg-success-600">
-                        Unlocked
+                      <Badge className="bg-green-600 hover:bg-green-700 text-white">
+                        Desbloqueado
                       </Badge>
                     )}
                   </div>
@@ -206,17 +206,17 @@ export default function Profile() {
           </div>
 
           <div className="text-center pt-4">
-            <p className="text-sm text-slate-600 mb-4">
-              {unlockedAchievements.length} of {achievements.length} achievements unlocked
+            <p className="text-sm text-muted-foreground mb-4">
+              {unlockedAchievements.length} de {achievements.length} conquistas desbloqueadas
             </p>
             <div className="flex justify-center space-x-4">
               <Button variant="outline" data-testid="button-export-data">
                 <Download className="h-4 w-4 mr-2" />
-                Export Data
+                Exportar Dados
               </Button>
               <Button variant="outline" data-testid="button-share-progress">
                 <Share className="h-4 w-4 mr-2" />
-                Share Progress
+                Compartilhar Progresso
               </Button>
             </div>
           </div>

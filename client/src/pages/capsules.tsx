@@ -32,35 +32,7 @@ interface TimeCapsule {
 }
 
 export default function TimeCapsules() {
-  const [capsules, setCapsules] = useState<TimeCapsule[]>([
-    {
-      id: '1',
-      title: 'Letter to Future Me - New Year',
-      content: 'Dear Future Self, as I write this on New Year\'s Day, I\'m filled with hope and ambition. I wonder what you\'ve accomplished by now...',
-      createdAt: new Date('2024-01-01'),
-      openDate: new Date('2025-01-01'),
-      isOpened: false,
-      tags: ['reflection', 'goals']
-    },
-    {
-      id: '2',
-      title: 'Summer Memories',
-      content: 'What an incredible summer this has been! The beach trips, late night conversations with friends, and that feeling of endless possibility...',
-      createdAt: new Date('2024-08-15'),
-      openDate: new Date('2024-11-15'),
-      isOpened: true,
-      tags: ['memories', 'summer']
-    },
-    {
-      id: '3',
-      title: 'Career Milestone Reflection',
-      content: 'Today I got promoted to Senior Developer. I want to remember how this feels - the pride, the imposter syndrome, the excitement...',
-      createdAt: new Date('2024-06-10'),
-      openDate: new Date('2025-06-10'),
-      isOpened: false,
-      tags: ['career', 'milestone']
-    }
-  ]);
+  const [capsules, setCapsules] = useState<TimeCapsule[]>([]);
 
   const [isCreating, setIsCreating] = useState(false);
   const [newCapsule, setNewCapsule] = useState({
