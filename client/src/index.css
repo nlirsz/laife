@@ -5,24 +5,25 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(0, 0%, 100%);
-  --foreground: hsl(222.2, 84%, 4.9%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(222.2, 84%, 4.9%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(222.2, 84%, 4.9%);
+  /* Force dark mode as default */
+  --background: hsl(220, 15%, 8%);
+  --foreground: hsl(0, 0%, 98%);
+  --card: hsl(220, 15%, 10%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --popover: hsl(220, 15%, 10%);
+  --popover-foreground: hsl(0, 0%, 98%);
   --primary: hsl(203.89, 88.28%, 53.14%);
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(210, 40%, 96%);
-  --secondary-foreground: hsl(222.2, 84%, 4.9%);
-  --muted: hsl(210, 40%, 96%);
-  --muted-foreground: hsl(215.4, 16.3%, 46.9%);
-  --accent: hsl(210, 40%, 96%);
-  --accent-foreground: hsl(222.2, 84%, 4.9%);
-  --destructive: hsl(0, 84.2%, 60.2%);
-  --destructive-foreground: hsl(210, 40%, 98%);
-  --border: hsl(214.3, 31.8%, 91.4%);
-  --input: hsl(214.3, 31.8%, 91.4%);
+  --secondary: hsl(220, 15%, 15%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --muted: hsl(220, 15%, 15%);
+  --muted-foreground: hsl(0, 0%, 80%);
+  --accent: hsl(220, 15%, 20%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 50%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(220, 15%, 25%);
+  --input: hsl(220, 15%, 15%);
   --ring: hsl(203.89, 88.28%, 53.14%);
   --chart-1: hsl(203.89, 88.28%, 53.14%);
   --chart-2: hsl(147.14, 78.5%, 41.96%);
@@ -39,24 +40,25 @@
 }
 
 .dark {
-  --background: hsl(222.2, 84%, 4.9%);
-  --foreground: hsl(210, 40%, 98%);
-  --card: hsl(222.2, 84%, 4.9%);
-  --card-foreground: hsl(210, 40%, 98%);
-  --popover: hsl(222.2, 84%, 4.9%);
-  --popover-foreground: hsl(210, 40%, 98%);
+  /* Same as default now, ensuring consistency */
+  --background: hsl(220, 15%, 8%);
+  --foreground: hsl(0, 0%, 98%);
+  --card: hsl(220, 15%, 10%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --popover: hsl(220, 15%, 10%);
+  --popover-foreground: hsl(0, 0%, 98%);
   --primary: hsl(203.89, 88.28%, 53.14%);
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(217.2, 32.6%, 17.5%);
-  --secondary-foreground: hsl(210, 40%, 98%);
-  --muted: hsl(217.2, 32.6%, 17.5%);
-  --muted-foreground: hsl(215, 20.2%, 65.1%);
-  --accent: hsl(217.2, 32.6%, 17.5%);
-  --accent-foreground: hsl(210, 40%, 98%);
-  --destructive: hsl(0, 62.8%, 30.6%);
-  --destructive-foreground: hsl(210, 40%, 98%);
-  --border: hsl(217.2, 32.6%, 17.5%);
-  --input: hsl(217.2, 32.6%, 17.5%);
+  --secondary: hsl(220, 15%, 15%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --muted: hsl(220, 15%, 15%);
+  --muted-foreground: hsl(0, 0%, 80%);
+  --accent: hsl(220, 15%, 20%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 50%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(220, 15%, 25%);
+  --input: hsl(220, 15%, 15%);
   --ring: hsl(203.89, 88.28%, 53.14%);
   --chart-1: hsl(203.89, 88.28%, 53.14%);
   --chart-2: hsl(147.14, 78.5%, 41.96%);
@@ -75,16 +77,47 @@
   * {
     @apply border-border;
   }
+  
+  html {
+    @apply dark;
+  }
+  
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1, "cv11", "ss01";
     font-variation-settings: "opsz" 32;
+    background-color: hsl(220, 15%, 8%) !important;
+    color: hsl(0, 0%, 98%) !important;
   }
   
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     font-weight: 600;
+    color: hsl(0, 0%, 98%) !important;
+  }
+  
+  p, span, div {
+    color: hsl(0, 0%, 98%) !important;
+  }
+  
+  /* Force white text on all text elements */
+  .text-foreground {
+    color: hsl(0, 0%, 98%) !important;
+  }
+  
+  .text-muted-foreground {
+    color: hsl(0, 0%, 80%) !important;
+  }
+  
+  /* Ensure card text is visible */
+  .card {
+    background-color: hsl(220, 15%, 10%) !important;
+    color: hsl(0, 0%, 98%) !important;
+  }
+  
+  .card * {
+    color: inherit !important;
   }
 }
 

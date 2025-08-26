@@ -132,7 +132,7 @@ function AuthenticatedApp() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen bg-black overflow-hidden">
+      <div className="min-h-screen bg-black text-white overflow-hidden dark">
         <Switch>
           <Route path="/login" component={Login} />
           <Route>

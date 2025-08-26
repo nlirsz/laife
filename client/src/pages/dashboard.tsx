@@ -135,7 +135,7 @@ export default function Dashboard() {
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
       <WelcomeHeader user={user} />
-      
+
       {/* Quick Actions */}
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-white/90 mb-4">Ações Rápidas</h2>

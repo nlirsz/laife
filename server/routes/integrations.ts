@@ -1,4 +1,3 @@
-
 import type { Express } from "express";
 import { ApiIntegrationService } from "../config/api-integrations";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth";
@@ -40,7 +39,7 @@ export function registerIntegrationRoutes(app: Express) {
       const auth = await apiService.getGoogleAuth();
       const endTime = Date.now();
       const startTime = endTime - (7 * 24 * 60 * 60 * 1000); // 7 days ago
-      
+
       const data = await apiService.getFitnessData(auth, startTime.toString(), endTime.toString());
       res.json(data);
     } catch (error) {
@@ -52,9 +51,9 @@ export function registerIntegrationRoutes(app: Express) {
   // Google Calendar
   app.get("/api/integrations/google/calendar", async (req, res) => {
     try {
-      const auth = await apiService.getGoogleAuth();
-      const events = await apiService.getCalendarEvents(auth);
-      res.json(events);
+      // TODO: Implement Google Calendar integration
+      const calendarData = { events: [] };
+      res.json(calendarData);
     } catch (error) {
       console.error('Calendar integration error:', error);
       res.status(500).json({ error: "Failed to fetch calendar events" });
@@ -64,6 +63,8 @@ export function registerIntegrationRoutes(app: Express) {
   // Google Tasks
   app.get("/api/integrations/google/tasks", async (req, res) => {
     try {
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
       const auth = await apiService.getGoogleAuth();
       const tasks = await apiService.getTasks(auth);
       res.json(tasks);
@@ -76,6 +77,8 @@ export function registerIntegrationRoutes(app: Express) {
   // YouTube Data
   app.get("/api/integrations/youtube/channel", async (req, res) => {
     try {
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
       const auth = await apiService.getGoogleAuth();
       const channelData = await apiService.getYouTubeData(auth);
       res.json(channelData);
@@ -89,17 +92,20 @@ export function registerIntegrationRoutes(app: Express) {
   app.post("/api/integrations/gemini/generate-insight", async (req, res) => {
     try {
       const { prompt, userData } = req.body;
-      
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
+
+
       // Criar um prompt contextualizado com os dados do usuário
       const contextualPrompt = `
         Based on the following user data, generate a personalized insight:
         ${JSON.stringify(userData, null, 2)}
-        
+
         User question/context: ${prompt}
-        
+
         Please provide actionable insights and recommendations for personal growth and life balance.
       `;
-      
+
       const insight = await apiService.generateInsightWithGemini(contextualPrompt);
       res.json({ insight });
     } catch (error) {
@@ -111,8 +117,9 @@ export function registerIntegrationRoutes(app: Express) {
   // Spotify
   app.get("/api/integrations/spotify/profile", async (req, res) => {
     try {
-      const profile = await apiService.getSpotifyProfile();
-      res.json(profile);
+      // TODO: Implement Spotify integration
+      const spotifyData = { recentTracks: [], topArtists: [] };
+      res.json(spotifyData);
     } catch (error) {
       console.error('Spotify integration error:', error);
       res.status(500).json({ error: "Failed to fetch Spotify profile" });
@@ -121,8 +128,9 @@ export function registerIntegrationRoutes(app: Express) {
 
   app.get("/api/integrations/spotify/recently-played", async (req, res) => {
     try {
-      const recentlyPlayed = await apiService.getSpotifyRecentlyPlayed();
-      res.json(recentlyPlayed);
+      // TODO: Implement Spotify integration
+      const spotifyData = { recentTracks: [], topArtists: [] };
+      res.json(spotifyData);
     } catch (error) {
       console.error('Spotify integration error:', error);
       res.status(500).json({ error: "Failed to fetch recently played tracks" });
@@ -132,8 +140,9 @@ export function registerIntegrationRoutes(app: Express) {
   // Steam
   app.get("/api/integrations/steam/profile", async (req, res) => {
     try {
-      const profile = await apiService.getSteamPlayerSummary();
-      res.json(profile);
+      // TODO: Implement Steam integration
+      const steamData = { recentGames: [], achievements: [] };
+      res.json(steamData);
     } catch (error) {
       console.error('Steam integration error:', error);
       res.status(500).json({ error: "Failed to fetch Steam profile" });
@@ -142,8 +151,9 @@ export function registerIntegrationRoutes(app: Express) {
 
   app.get("/api/integrations/steam/recent-games", async (req, res) => {
     try {
-      const recentGames = await apiService.getSteamRecentlyPlayedGames();
-      res.json(recentGames);
+      // TODO: Implement Steam integration
+      const steamData = { recentGames: [], achievements: [] };
+      res.json(steamData);
     } catch (error) {
       console.error('Steam integration error:', error);
       res.status(500).json({ error: "Failed to fetch recent games" });
@@ -153,8 +163,9 @@ export function registerIntegrationRoutes(app: Express) {
   // Strava
   app.get("/api/integrations/strava/activities", async (req, res) => {
     try {
-      const activities = await apiService.getStravaActivities();
-      res.json(activities);
+      // TODO: Implement Strava integration
+      const stravaData = { recentActivities: [], stats: {} };
+      res.json(stravaData);
     } catch (error) {
       console.error('Strava integration error:', error);
       res.status(500).json({ error: "Failed to fetch Strava activities" });
@@ -163,8 +174,9 @@ export function registerIntegrationRoutes(app: Express) {
 
   app.get("/api/integrations/strava/athlete", async (req, res) => {
     try {
-      const athlete = await apiService.getStravaAthlete();
-      res.json(athlete);
+      // TODO: Implement Strava integration
+      const stravaData = { recentActivities: [], stats: {} };
+      res.json(stravaData);
     } catch (error) {
       console.error('Strava integration error:', error);
       res.status(500).json({ error: "Failed to fetch Strava athlete data" });
@@ -174,29 +186,21 @@ export function registerIntegrationRoutes(app: Express) {
   // Aggregate data endpoint
   app.get("/api/integrations/dashboard-data", async (req, res) => {
     try {
-      const auth = await apiService.getGoogleAuth();
-      
-      // Buscar dados de múltiplas APIs
-      const [
-        fitnessData,
-        calendarEvents,
-        spotifyProfile,
-        steamProfile,
-        stravaActivities
-      ] = await Promise.allSettled([
-        apiService.getFitnessData(auth, (Date.now() - 7*24*60*60*1000).toString(), Date.now().toString()),
-        apiService.getCalendarEvents(auth, 5),
-        apiService.getSpotifyProfile(),
-        apiService.getSteamPlayerSummary(),
-        apiService.getStravaActivities()
-      ]);
+      const userCredentials = getUserCredentials(req.user);
+      // TODO: Implement dashboard data integration
+      const allData = {
+        calendar: { events: [] },
+        spotify: { recentTracks: [], topArtists: [] },
+        steam: { recentGames: [], achievements: [] },
+        strava: { recentActivities: [], stats: {} }
+      };
 
       res.json({
-        fitness: fitnessData.status === 'fulfilled' ? fitnessData.value : null,
-        calendar: calendarEvents.status === 'fulfilled' ? calendarEvents.value : null,
-        spotify: spotifyProfile.status === 'fulfilled' ? spotifyProfile.value : null,
-        steam: steamProfile.status === 'fulfilled' ? steamProfile.value : null,
-        strava: stravaActivities.status === 'fulfilled' ? stravaActivities.value : null,
+        fitness: null, // Placeholder for fitness data
+        calendar: allData.calendar,
+        spotify: allData.spotify,
+        steam: allData.steam,
+        strava: allData.strava,
       });
     } catch (error) {
       console.error('Dashboard data integration error:', error);
