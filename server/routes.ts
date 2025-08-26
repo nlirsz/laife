@@ -8,6 +8,7 @@ import {
   insertProgressEntrySchema,
   insertInsightSchema,
   insertTodayTaskSchema,
+  insertSocialPostSchema,
   insertUserSchema
 } from "@shared/schema";
 import { registerInsightRoutes } from "./routes/insights";
@@ -371,6 +372,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to delete task" });
+    }
+  });
+
+  // Social Posts routes
+  app.get("/api/social-posts", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+      const posts = await storage.getSocialPosts(req.user.id);
+      res.json(posts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get social posts" });
+    }
+  });
+
+  app.post("/api/social-posts", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+
+      const data = insertSocialPostSchema.parse({ ...req.body, userId: req.user.id });
+      const post = await storage.createSocialPost(data);
+      res.json(post);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid post data" });
+    }
+  });
+
+  app.post("/api/social-posts/:id/like", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+      const { id } = req.params;
+      const post = await storage.likeSocialPost(id);
+      if (!post) {
+        return res.status(404).json({ error: "Post not found" });
+      }
+      res.json(post);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to like post" });
     }
   });
 

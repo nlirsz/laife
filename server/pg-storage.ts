@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import {
   users,
   lifeAreas,
@@ -9,13 +9,15 @@ import {
   progressEntries,
   insights,
   todayTasks,
+  socialPosts,
   type User, type InsertUser,
   type LifeArea, type InsertLifeArea,
   type Goal, type InsertGoal,
   type JournalEntry, type InsertJournalEntry,
   type ProgressEntry, type InsertProgressEntry,
   type Insight, type InsertInsight,
-  type TodayTask, type InsertTodayTask
+  type TodayTask, type InsertTodayTask,
+  type SocialPost, type InsertSocialPost
 } from "@shared/schema";
 import type { IStorage } from "./storage";
 
@@ -197,5 +199,25 @@ export class PgStorage implements IStorage {
   async deleteTodayTask(id: string): Promise<boolean> {
     const result = await db.delete(todayTasks).where(eq(todayTasks.id, id));
     return result.rowCount > 0;
+  }
+
+  // Social Posts methods
+  async getSocialPosts(userId: string): Promise<SocialPost[]> {
+    return await db.select().from(socialPosts)
+      .where(eq(socialPosts.userId, userId))
+      .orderBy(desc(socialPosts.createdAt));
+  }
+
+  async createSocialPost(insertPost: InsertSocialPost): Promise<SocialPost> {
+    const result = await db.insert(socialPosts).values(insertPost).returning();
+    return result[0];
+  }
+
+  async likeSocialPost(postId: string): Promise<SocialPost | undefined> {
+    const result = await db.update(socialPosts)
+      .set({ likes: sql`${socialPosts.likes} + 1` })
+      .where(eq(socialPosts.id, postId))
+      .returning();
+    return result[0];
   }
 }

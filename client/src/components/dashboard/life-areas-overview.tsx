@@ -50,7 +50,7 @@ export default function LifeAreasOverview({ lifeAreas }: LifeAreasOverviewProps)
 
   return (
     <div>
-      <h3 className="text-xl font-semibold text-slate-800 mb-6">Life Areas Overview</h3>
+      <h3 className="text-xl font-semibold text-foreground mb-6">Visão Geral das Áreas</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {lifeAreas.map((area) => {
           const colorClasses = getColorClasses(area.color);
@@ -68,7 +68,7 @@ export default function LifeAreasOverview({ lifeAreas }: LifeAreasOverviewProps)
                     <div className={`w-10 h-10 bg-gradient-to-r ${colorClasses.split(' ')[0]} ${colorClasses.split(' ')[1]} rounded-lg flex items-center justify-center`}>
                       {getIcon(area.icon)}
                     </div>
-                    <h4 className="font-semibold text-slate-800" data-testid={`text-area-name-${area.name.toLowerCase()}`}>
+                    <h4 className="font-semibold text-foreground" data-testid={`text-area-name-${area.name.toLowerCase()}`}>
                       {area.name}
                     </h4>
                   </div>
@@ -78,18 +78,18 @@ export default function LifeAreasOverview({ lifeAreas }: LifeAreasOverviewProps)
                     </div>
                     <div className={`text-xs flex items-center ${isPositiveChange ? 'text-green-500' : 'text-red-500'}`}>
                       {isPositiveChange ? <ArrowUp className="h-3 w-3 mr-1" /> : <ArrowDown className="h-3 w-3 mr-1" />}
-                      {Math.abs(area.weeklyChange || 0)}% this week
+                      {Math.abs(area.weeklyChange || 0)}% esta semana
                     </div>
                   </div>
                 </div>
-                <div className="w-full bg-slate-100 rounded-full h-2 mb-3">
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-3">
                   <div 
                     className={`bg-gradient-to-r ${colorClasses.split(' ')[0]} ${colorClasses.split(' ')[1]} h-2 rounded-full transition-all duration-500 group-hover:shadow-sm`}
                     style={{ width: `${area.score}%` }}
                   ></div>
                 </div>
-                <p className="text-sm text-slate-600">
-                  {area.activeGoals || 0} active goals • Last updated {area.lastUpdated ? formatLastUpdated(area.lastUpdated) : 'Never'}
+                <p className="text-sm text-muted-foreground">
+                  {area.activeGoals || 0} metas ativas • Última atualização {area.lastUpdated ? formatLastUpdated(area.lastUpdated) : 'Nunca'}
                 </p>
               </CardContent>
             </Card>

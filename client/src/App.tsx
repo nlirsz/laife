@@ -20,11 +20,12 @@ import Processor from "./pages/processor";
 import Constellation from "./pages/constellation";
 import Lifeline from "./pages/lifeline";
 import Capsules from "./pages/capsules";
+import Social from "./pages/social";
 import Login from "./pages/login";
 
 function AuthenticatedApp() {
   const [location] = useLocation();
-  const showNavigation = !location.includes('/terminal') && !location.includes('/mainframe');
+  const showNavigation = !location.includes('/mainframe');
 
   return (
     <>
@@ -44,6 +45,7 @@ function AuthenticatedApp() {
           <Route path="/constellation" component={Constellation} />
           <Route path="/lifeline" component={Lifeline} />
           <Route path="/capsules" component={Capsules} />
+          <Route path="/social" component={Social} />
           <Route component={NotFoundPage} />
         </Switch>
       </main>

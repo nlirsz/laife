@@ -51,7 +51,7 @@ export default function TodaysFocus() {
 
   if (isLoading) {
     return (
-      <Card className="bg-gradient-to-br from-success-50 to-primary-50 border-success-200">
+      <Card className="bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800">
         <CardContent className="p-6">
           <div className="animate-pulse">
             <div className="h-4 bg-slate-200 rounded w-1/2 mb-4"></div>
@@ -67,9 +67,9 @@ export default function TodaysFocus() {
   }
 
   return (
-    <Card className="bg-gradient-to-br from-success-50 to-primary-50 border-success-200">
+    <Card className="bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800">
       <CardContent className="p-6">
-        <h3 className="text-lg font-semibold text-slate-800 mb-4">Today's Focus</h3>
+        <h3 className="text-lg font-semibold text-foreground mb-4">Foco de Hoje</h3>
         <div className="space-y-3">
           {tasks?.map((task) => (
             <div 
@@ -96,7 +96,7 @@ export default function TodaysFocus() {
               <Input
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
-                placeholder="What do you want to focus on today?"
+                placeholder="Em que você quer focar hoje?"
                 className="text-sm border-none bg-transparent"
                 onKeyPress={(e) => e.key === 'Enter' && handleAddTask()}
                 autoFocus

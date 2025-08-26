@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { BarChart3, FileText, Network, Brain, User } from "lucide-react";
+import { BarChart3, FileText, Network, Brain, Camera } from "lucide-react";
 
 export default function BottomNav() {
   const [location] = useLocation();
@@ -30,10 +30,10 @@ export default function BottomNav() {
       testId: "nav-insights"
     },
     { 
-      href: "/profile", 
-      icon: User, 
-      label: "Perfil",
-      testId: "nav-profile"
+      href: "/social", 
+      icon: Camera, 
+      label: "Social",
+      testId: "nav-social"
     },
   ];
 

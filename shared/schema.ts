@@ -94,6 +94,18 @@ export const todayTasks = pgTable("today_tasks", {
   createdAt: timestamp("created_at").default(sql`now()`),
 });
 
+export const socialPosts = pgTable("social_posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  content: text("content").notNull(),
+  imageUrl: text("image_url"),
+  location: text("location"),
+  mood: text("mood"),
+  likes: integer("likes").default(0),
+  comments: integer("comments").default(0),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -131,6 +143,13 @@ export const insertTodayTaskSchema = createInsertSchema(todayTasks).omit({
   createdAt: true,
 });
 
+export const insertSocialPostSchema = createInsertSchema(socialPosts).omit({
+  id: true,
+  createdAt: true,
+  likes: true,
+  comments: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -152,3 +171,6 @@ export type InsertInsight = z.infer<typeof insertInsightSchema>;
 
 export type TodayTask = typeof todayTasks.$inferSelect;
 export type InsertTodayTask = z.infer<typeof insertTodayTaskSchema>;
+
+export type SocialPost = typeof socialPosts.$inferSelect;
+export type InsertSocialPost = z.infer<typeof insertSocialPostSchema>;

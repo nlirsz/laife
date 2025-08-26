@@ -5,7 +5,8 @@ import {
   type JournalEntry, type InsertJournalEntry,
   type ProgressEntry, type InsertProgressEntry,
   type Insight, type InsertInsight,
-  type TodayTask, type InsertTodayTask
+  type TodayTask, type InsertTodayTask,
+  type SocialPost, type InsertSocialPost
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -58,6 +59,11 @@ export interface IStorage {
   createTodayTask(task: InsertTodayTask): Promise<TodayTask>;
   updateTodayTask(id: string, updates: Partial<TodayTask>): Promise<TodayTask | undefined>;
   deleteTodayTask(id: string): Promise<boolean>;
+
+  // Social Posts methods
+  getSocialPosts(userId: string): Promise<SocialPost[]>;
+  createSocialPost(post: InsertSocialPost): Promise<SocialPost>;
+  likeSocialPost(postId: string): Promise<SocialPost | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -68,6 +74,7 @@ export class MemStorage implements IStorage {
   private progressEntries: Map<string, ProgressEntry>;
   private insights: Map<string, Insight>;
   private todayTasks: Map<string, TodayTask>;
+  private socialPosts: Map<string, SocialPost>;
 
   constructor() {
     this.users = new Map();
@@ -77,6 +84,7 @@ export class MemStorage implements IStorage {
     this.progressEntries = new Map();
     this.insights = new Map();
     this.todayTasks = new Map();
+    this.socialPosts = new Map();
 
     // Initialize with a demo user and data
     this.initializeDefaultData();
@@ -414,6 +422,36 @@ export class MemStorage implements IStorage {
 
   async deleteTodayTask(id: string): Promise<boolean> {
     return this.todayTasks.delete(id);
+  }
+
+  // Social Posts methods
+  async getSocialPosts(userId: string): Promise<SocialPost[]> {
+    return Array.from(this.socialPosts.values())
+      .filter(post => post.userId === userId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async createSocialPost(post: InsertSocialPost): Promise<SocialPost> {
+    const id = randomUUID();
+    const newPost: SocialPost = {
+      id,
+      ...post,
+      likes: 0,
+      comments: 0,
+      createdAt: new Date(),
+    };
+    this.socialPosts.set(id, newPost);
+    return newPost;
+  }
+
+  async likeSocialPost(postId: string): Promise<SocialPost | undefined> {
+    const post = this.socialPosts.get(postId);
+    if (post) {
+      const updatedPost = { ...post, likes: post.likes + 1 };
+      this.socialPosts.set(postId, updatedPost);
+      return updatedPost;
+    }
+    return undefined;
   }
 }
 

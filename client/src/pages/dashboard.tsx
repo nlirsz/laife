@@ -23,7 +23,7 @@ export default function Dashboard() {
   if (userLoading || lifeAreasLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
   }
@@ -32,8 +32,8 @@ export default function Dashboard() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-slate-800 mb-4">Welcome to Life</h1>
-          <p className="text-slate-600">Please set up your profile to get started.</p>
+          <h1 className="text-2xl font-bold text-foreground mb-4">Bem-vindo ao Life</h1>
+          <p className="text-muted-foreground">Configure seu perfil para começar.</p>
         </div>
       </div>
     );
