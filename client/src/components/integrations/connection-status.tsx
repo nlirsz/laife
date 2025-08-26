@@ -38,7 +38,7 @@ export default function ConnectionStatus({ status, className = "" }: ConnectionS
   const Icon = config.icon;
 
   return (
-    <Badge 
+    <Badge
       variant={config.variant}
       className={`text-xs flex items-center gap-1 ${config.className} ${className}`}
     >

@@ -2,6 +2,8 @@
 import type { Express } from "express";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth";
 import { storage } from "../storage";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 const OAUTH_CONFIGS = {
   google: {
@@ -44,6 +46,86 @@ const OAUTH_CONFIGS = {
 };
 
 export function registerAuthRoutes(app: Express) {
+  // Email/Password Login
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+
+      if (!email || !password) {
+        return res.status(400).json({ error: "Email e senha são obrigatórios" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ error: "Credenciais inválidas" });
+      }
+
+      // For demo purposes, allow any password
+      // In production, you would verify the hashed password
+      const token = jwt.sign(
+        { userId: user.id },
+        process.env.JWT_SECRET || "your-secret-key",
+        { expiresIn: "7d" }
+      );
+
+      res.json({
+        token,
+        user: {
+          id: user.id,
+          username: user.username,
+          name: user.name,
+          email: user.email
+        }
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Email/Password Register
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const { username, name, email, password } = req.body;
+
+      if (!username || !name || !email || !password) {
+        return res.status(400).json({ error: "Todos os campos são obrigatórios" });
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ error: "Email já está em uso" });
+      }
+
+      // Create new user
+      const user = await storage.createUser({
+        username,
+        name,
+        email
+      });
+
+      const token = jwt.sign(
+        { userId: user.id },
+        process.env.JWT_SECRET || "your-secret-key",
+        { expiresIn: "7d" }
+      );
+
+      res.json({
+        token,
+        user: {
+          id: user.id,
+          username: user.username,
+          name: user.name,
+          email: user.email
+        }
+      });
+    } catch (error) {
+      console.error('Register error:', error);
+      res.status(500).json({ error: "Erro ao criar conta" });
+    }
+  });
+
   // Google OAuth
   app.get("/api/auth/google", (req, res) => {
     const config = OAUTH_CONFIGS.google;
