@@ -82,7 +82,7 @@ function AuthWrapper() {
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
       }
-      
+
       const response = await fetch('/api/user', { headers });
       if (!response.ok) {
         throw new Error('Not authenticated');
