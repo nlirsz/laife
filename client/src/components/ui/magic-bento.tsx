@@ -86,7 +86,7 @@ export function MagicBento({
             top: mousePosition.y - spotlightRadius / 2,
             width: spotlightRadius,
             height: spotlightRadius,
-            background: `radial-gradient(circle, rgba(${glowColor}, 0.1) 0%, transparent 70%)`,
+            background: `radial-gradient(circle, rgba(${glowColor}, 0.03) 0%, transparent 70%)`,
           }}
         />
       )}
@@ -232,12 +232,12 @@ function BentoCard({
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="absolute w-1 h-1 bg-white rounded-full opacity-20 animate-pulse"
+              className="absolute w-1 h-1 bg-white rounded-full opacity-5 animate-pulse"
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
                 animationDelay: `${Math.random() * 2}s`,
-                animationDuration: `${2 + Math.random() * 2}s`,
+                animationDuration: `${4 + Math.random() * 4}s`,
               }}
             />
           ))}
@@ -247,9 +247,9 @@ function BentoCard({
       {/* Border glow effect */}
       {enableBorderGlow && !disableAnimations && isHovered && (
         <div 
-          className="absolute inset-0 rounded-xl opacity-50 blur-sm"
+          className="absolute inset-0 rounded-xl opacity-20 blur-sm"
           style={{
-            background: `linear-gradient(45deg, rgba(${glowColor}, 0.5), transparent)`,
+            background: `linear-gradient(45deg, rgba(${glowColor}, 0.2), transparent)`,
           }}
         />
       )}

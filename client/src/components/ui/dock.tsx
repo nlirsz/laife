@@ -47,7 +47,7 @@ export function Dock({
     <div className={`relative ${className}`} style={{ height: dockHeight }}>
       <div
         ref={dockRef}
-        className="absolute bottom-0 left-1/2 transform -translate-x-1/2 flex items-end gap-2 px-4 py-2 rounded-2xl bg-black/20 backdrop-blur-md border border-white/10"
+        className="absolute bottom-0 left-1/2 transform -translate-x-1/2 flex items-end gap-3 px-4 py-3 rounded-2xl bg-black/30 backdrop-blur-md border border-white/20"
         style={{ height: panelHeight }}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
@@ -146,12 +146,12 @@ function DockItem({
 
       {/* Tooltip */}
       <motion.div
-        className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-sm text-white text-xs rounded-md opacity-0 pointer-events-none whitespace-nowrap"
+        className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-3 px-3 py-2 bg-black/90 backdrop-blur-sm text-white text-sm font-medium rounded-lg opacity-0 pointer-events-none whitespace-nowrap border border-white/10"
         animate={{
-          opacity: scale > 1.2 ? 1 : 0,
-          y: scale > 1.2 ? 0 : 10,
+          opacity: scale > 1.1 ? 1 : 0,
+          y: scale > 1.1 ? 0 : 8,
         }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.15 }}
       >
         {item.label}
       </motion.div>

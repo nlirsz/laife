@@ -13,7 +13,7 @@ export default function Navigation() {
   });
 
   return (
-    <nav className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 sticky top-0 z-50">
+    <nav className="bg-black/30 backdrop-blur-md border-b border-white/10 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <Link href="/" className="flex items-center">
@@ -21,10 +21,10 @@ export default function Navigation() {
           </Link>
 
           <div className="flex items-center space-x-4">
-            <Button variant="ghost" size="sm" data-testid="button-notifications" className="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
+            <Button variant="ghost" size="sm" data-testid="button-notifications" className="text-white/70 hover:text-white">
               <Bell className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="sm" data-testid="button-settings" className="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
+            <Button variant="ghost" size="sm" data-testid="button-settings" className="text-white/70 hover:text-white">
               <Settings className="h-5 w-5" />
             </Button>
             <Link href="/profile" data-testid="link-profile">

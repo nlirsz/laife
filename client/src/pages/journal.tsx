@@ -69,8 +69,8 @@ export default function Journal() {
         <div className="flex items-center space-x-3 mb-6">
           <PenTool className="h-8 w-8 text-primary-500" />
           <div>
-            <h1 className="text-3xl font-bold text-slate-800">Daily Journal</h1>
-            <p className="text-slate-600 mt-1">Reflect on your thoughts and experiences</p>
+            <h1 className="text-3xl font-bold text-white">Daily Journal</h1>
+            <p className="text-white/70 mt-1">Reflect on your thoughts and experiences</p>
           </div>
         </div>
 
@@ -94,7 +94,7 @@ export default function Journal() {
               
               {/* Mood Selection */}
               <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">How are you feeling?</p>
+                <p className="text-sm font-medium text-white mb-2">How are you feeling?</p>
                 <div className="flex flex-wrap gap-2">
                   {moods.map((mood) => (
                     <Button

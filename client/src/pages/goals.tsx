@@ -62,8 +62,8 @@ export default function Goals() {
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-slate-800">Goals & Intentions</h1>
-            <p className="text-slate-600 mt-2">Track your progress and achieve your dreams</p>
+            <h1 className="text-3xl font-bold text-white">Goals & Intentions</h1>
+            <p className="text-white/70 mt-2">Track your progress and achieve your dreams</p>
           </div>
           <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
             <DialogTrigger asChild>
@@ -92,8 +92,8 @@ export default function Goals() {
               <div className="flex items-center space-x-2">
                 <Target className="h-8 w-8 text-primary-500" />
                 <div>
-                  <p className="text-2xl font-bold text-slate-800">{activeGoals.length}</p>
-                  <p className="text-sm text-slate-600">Active Goals</p>
+                  <p className="text-2xl font-bold text-white">{activeGoals.length}</p>
+                  <p className="text-sm text-white/70">Active Goals</p>
                 </div>
               </div>
             </CardContent>
@@ -103,8 +103,8 @@ export default function Goals() {
               <div className="flex items-center space-x-2">
                 <TrendingUp className="h-8 w-8 text-success-500" />
                 <div>
-                  <p className="text-2xl font-bold text-slate-800">{completedGoals.length}</p>
-                  <p className="text-sm text-slate-600">Completed</p>
+                  <p className="text-2xl font-bold text-white">{completedGoals.length}</p>
+                  <p className="text-sm text-white/70">Completed</p>
                 </div>
               </div>
             </CardContent>
@@ -114,8 +114,8 @@ export default function Goals() {
               <div className="flex items-center space-x-2">
                 <Calendar className="h-8 w-8 text-orange-500" />
                 <div>
-                  <p className="text-2xl font-bold text-slate-800">{intentions.length}</p>
-                  <p className="text-sm text-slate-600">Weekly Intentions</p>
+                  <p className="text-2xl font-bold text-white">{intentions.length}</p>
+                  <p className="text-sm text-white/70">Weekly Intentions</p>
                 </div>
               </div>
             </CardContent>
@@ -125,8 +125,8 @@ export default function Goals() {
               <div className="flex items-center space-x-2">
                 <Target className="h-8 w-8 text-purple-500" />
                 <div>
-                  <p className="text-2xl font-bold text-slate-800">{longTermGoals.length}</p>
-                  <p className="text-sm text-slate-600">Long-term Goals</p>
+                  <p className="text-2xl font-bold text-white">{longTermGoals.length}</p>
+                  <p className="text-sm text-white/70">Long-term Goals</p>
                 </div>
               </div>
             </CardContent>

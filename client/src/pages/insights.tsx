@@ -105,8 +105,8 @@ export default function Insights() {
           <div className="flex items-center space-x-3">
             <Lightbulb className="h-8 w-8 text-primary-500" />
             <div>
-              <h1 className="text-3xl font-bold text-slate-800">Personal Insights</h1>
-              <p className="text-slate-600 mt-1">AI-powered insights about your life patterns</p>
+              <h1 className="text-3xl font-bold text-white">Personal Insights</h1>
+              <p className="text-white/70 mt-1">AI-powered insights about your life patterns</p>
             </div>
           </div>
           <Button 
@@ -144,9 +144,9 @@ export default function Insights() {
         {!insights || insights.length === 0 ? (
           <Card>
             <CardContent className="p-8 text-center">
-              <Lightbulb className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-slate-800 mb-2">No Insights Yet</h3>
-              <p className="text-slate-600 mb-4">
+              <Lightbulb className="h-12 w-12 text-white/50 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-white mb-2">No Insights Yet</h3>
+              <p className="text-white/70 mb-4">
                 Generate your first insight to discover patterns in your life and get personalized recommendations.
               </p>
               <Button 
