@@ -1,4 +1,3 @@
-
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, XCircle, AlertCircle, Loader2 } from "lucide-react";
 
@@ -7,7 +6,7 @@ interface ConnectionStatusProps {
   className?: string;
 }
 
-export function ConnectionStatus({ status, className = "" }: ConnectionStatusProps) {
+export default function ConnectionStatus({ status, className = "" }: ConnectionStatusProps) {
   const statusConfig = {
     active: {
       label: 'Conectado',
@@ -48,5 +47,3 @@ export function ConnectionStatus({ status, className = "" }: ConnectionStatusPro
     </Badge>
   );
 }
-
-export default ConnectionStatus;

@@ -1,12 +1,12 @@
-
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Chrome, Mail, Lock, User } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { LaifeLogo } from "@/components/ui/laife-logo";
+import { Mail, Lock, User, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Login() {
@@ -27,7 +27,7 @@ export default function Login() {
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     try {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
@@ -64,7 +64,7 @@ export default function Login() {
   const handleEmailRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     try {
       const response = await fetch('/api/auth/register', {
         method: 'POST',
@@ -112,20 +112,14 @@ export default function Login() {
       >
         <Card className="shadow-xl">
           <CardHeader className="text-center space-y-4">
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-              className="mx-auto w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center"
-            >
-              <span className="text-2xl font-bold text-white">E</span>
-            </motion.div>
-            <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Bem-vindo ao ECOS
-            </CardTitle>
-            <CardDescription className="text-gray-600 dark:text-gray-400">
-              Entre com sua conta para conectar todos os seus dados e obter insights personalizados
-            </CardDescription>
+            <div className="text-center mb-8">
+              <div className="flex items-center justify-center mb-4">
+                <LaifeLogo variant="full" className="scale-125" />
+              </div>
+              <p className="text-gray-400 text-lg">
+                Sua plataforma pessoal de gestão de vida
+              </p>
+            </div>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="login" className="w-full">
@@ -133,7 +127,7 @@ export default function Login() {
                 <TabsTrigger value="login">Entrar</TabsTrigger>
                 <TabsTrigger value="register">Registrar</TabsTrigger>
               </TabsList>
-              
+
               <TabsContent value="login" className="space-y-4">
                 <form onSubmit={handleEmailLogin} className="space-y-4">
                   <div className="space-y-2">
@@ -151,7 +145,7 @@ export default function Login() {
                       />
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="password">Senha</Label>
                     <div className="relative">
@@ -167,13 +161,13 @@ export default function Login() {
                       />
                     </div>
                   </div>
-                  
+
                   <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading ? "Entrando..." : "Entrar"}
                   </Button>
                 </form>
               </TabsContent>
-              
+
               <TabsContent value="register" className="space-y-4">
                 <form onSubmit={handleEmailRegister} className="space-y-4">
                   <div className="space-y-2">
@@ -191,7 +185,7 @@ export default function Login() {
                       />
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="register-name">Nome completo</Label>
                     <Input
@@ -203,7 +197,7 @@ export default function Login() {
                       required
                     />
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="register-email">Email</Label>
                     <div className="relative">
@@ -219,7 +213,7 @@ export default function Login() {
                       />
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="register-password">Senha</Label>
                     <div className="relative">
@@ -235,7 +229,7 @@ export default function Login() {
                       />
                     </div>
                   </div>
-                  
+
                   <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading ? "Criando conta..." : "Criar conta"}
                   </Button>
@@ -254,7 +248,7 @@ export default function Login() {
                   </span>
                 </div>
               </div>
-              
+
               <Button 
                 onClick={handleGoogleLogin}
                 className="w-full mt-4 flex items-center justify-center gap-3 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 shadow-sm"
@@ -264,7 +258,7 @@ export default function Login() {
                 Entrar com Google
               </Button>
             </div>
-            
+
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Ao entrar, você concorda em conectar suas contas do Google, Spotify, Steam, Strava e outras plataformas para uma experiência personalizada.
