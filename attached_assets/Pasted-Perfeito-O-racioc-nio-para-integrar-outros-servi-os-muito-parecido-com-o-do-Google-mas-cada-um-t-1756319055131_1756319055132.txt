@@ -1,0 +1,87 @@
+Perfeito. O raciocínio para integrar outros serviços é muito parecido com o do Google, mas cada um tem suas próprias "regras do jogo". A maioria usa o padrão OAuth 2.0, que é o fluxo de "permissão do usuário" que já vimos. A Steam é a principal exceção.
+
+Vamos detalhar cada um:
+
+1. Spotify (O Gêmeo do Google)
+O processo do Spotify é praticamente idêntico ao do Google.
+
+Método de Autenticação: OAuth 2.0
+
+Conceito-Chave: O fluxo de redirecionar o usuário, obter um código de autorização, e trocar esse código por um Access Token e um Refresh Token é o mesmo. A principal diferença são os scopes (permissões) que você pede.
+
+Passo a Passo Simplificado:
+Configuração: Você já fez isso no Spotify Developer Dashboard. Pegou seu Client ID e Client Secret e configurou as Redirect URIs.
+
+Autorização: Redirecione o usuário para a página de autorização do Spotify, pedindo scopes específicos como user-read-private (para ver o perfil), user-read-playback-state (ver o que está tocando), user-read-recently-played (ver as últimas tocadas).
+
+Troca de Tokens: O usuário autoriza, volta para sua Redirect URI com um code. Seu backend troca esse code (junto com seu Client ID e Secret) por um Access Token e um Refresh Token.
+
+Chamada de API: Use o Access Token para fazer chamadas aos endpoints da API do Spotify.
+
+Exemplo de Chamada de API (Ver o que o usuário está ouvindo):
+Endpoint: GET https://api.spotify.com/v1/me/player/currently-playing
+
+Header de Autorização: Authorization: Bearer <seu_access_token>
+
+2. Strava (O Focado em Esportes)
+Novamente, um processo quase idêntico ao do Google e Spotify, mas com foco em dados de atividades.
+
+Método de Autenticação: OAuth 2.0
+
+Conceito-Chave: O Strava é muito cuidadoso com a privacidade, então os scopes são extremamente importantes. Você precisa pedir a permissão certa para ver as atividades do atleta.
+
+Passo a Passo Simplificado:
+Configuração: Você já fez isso na página de desenvolvedores do Strava. Pegou seu Client ID e Client Secret e configurou o "Authorization Callback Domain".
+
+Autorização: Redirecione o usuário para a página de autorização do Strava, pedindo scopes como read (para ver dados públicos), activity:read (ver atividades privadas) ou activity:read_all (ver todas as atividades).
+
+Troca de Tokens: O fluxo de receber o code e trocar por Access Token e Refresh Token é idêntico.
+
+Chamada de API: Use o Access Token para fazer chamadas.
+
+Exemplo de Chamada de API (Listar as últimas atividades do atleta):
+Endpoint: GET https://www.strava.com/api/v3/athlete/activities
+
+Header de Autorização: Authorization: Bearer <seu_access_token>
+
+3. Steam (A Exceção)
+A Steam é diferente. Para a maioria dos dados públicos (jogos, conquistas), ela usa um sistema mais simples de Chave de API (API Key), sem a necessidade de o usuário fazer login no seu app.
+
+Método de Autenticação: Chave de API (Web API Key)
+
+Conceito-Chave: Você não precisa de um token para cada usuário. Você usa a sua chave de desenvolvedor em todas as chamadas. O que muda é o ID do usuário (SteamID) que você quer consultar.
+
+Passo a Passo Simplificado:
+Configuração: Você já fez isso na página de API da Steam e obteve sua STEAM_API_KEY.
+
+Obter o SteamID do Usuário: Seu aplicativo precisa pedir para o usuário fornecer o SteamID64 dele. (Existe um fluxo de login mais complexo chamado OpenID para obter isso automaticamente, mas o método mais simples é pedir ao usuário).
+
+Chamada de API: Você faz chamadas diretas aos endpoints, passando sua chave e o SteamID do usuário como parâmetros na própria URL. Não há Refresh Token ou Access Token aqui.
+
+Exemplo de Chamada de API (Listar os jogos que um usuário possui):
+Endpoint: GET http://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/
+
+Parâmetros na URL: ?key=<sua_steam_api_key>&steamid=<steam_id_do_usuario>&format=json
+
+4. Instagram (O Restrito)
+O Instagram usa OAuth 2.0, mas é o mais complexo e limitado de todos devido às rígidas políticas de privacidade da Meta.
+
+Método de Autenticação: OAuth 2.0
+
+Conceito-Chave: Seu aplicativo opera em um "Modo de Desenvolvimento" com acesso muito limitado até ser aprovado em um rigoroso processo de revisão de aplicativo (App Review) pela Meta. Você só pode buscar dados do seu próprio perfil de teste até ser aprovado.
+
+Passo a Passo Simplificado:
+Configuração: Crie um aplicativo no Painel de Desenvolvedores da Meta (Facebook). Adicione o produto "Login com Instagram" (Instagram Basic Display API). Configure as Redirect URIs como nos outros.
+
+Autorização: O fluxo OAuth 2.0 é padrão. Você redireciona o usuário para a autorização e pede scopes como user_profile e user_media.
+
+Troca de Tokens: Você recebe um code e o troca por um Access Token. Os tokens do Instagram podem ser de curta ou longa duração, e o gerenciamento deles é um pouco mais complexo que o do Spotify/Google.
+
+Revisão do App: Para que seu aplicativo funcione para usuários reais, você precisará submetê-lo para revisão, explicando em detalhes por que você precisa de cada permissão.
+
+Chamada de API: Use o Access Token para fazer as chamadas.
+
+Exemplo de Chamada de API (Obter o perfil básico do usuário):
+Endpoint: GET https://graph.instagram.com/me
+
+Parâmetros na URL: ?fields=id,username&access_token=<seu_access_token>
