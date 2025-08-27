@@ -9,7 +9,7 @@ import { LaifeLogo } from "@/components/ui/laife-logo";
 import { Plasma } from "@/components/ui/plasma";
 import { Mail, Lock, User, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from "react-router-dom";
+import { useLocation } from "wouter";
 
 export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
@@ -21,7 +21,7 @@ export default function Login() {
     password: ""
   });
   const { toast } = useToast();
-  const navigate = useNavigate(); // Initialize useNavigate
+  const [, navigate] = useLocation(); // Initialize useLocation for navigation
 
   // Removed unused state variables for email and password, and setError
 
