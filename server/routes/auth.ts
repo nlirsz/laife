@@ -289,7 +289,7 @@ export function registerAuthRoutes(app: Express) {
           });
         }
         userId = user.id;
-        
+
         await storage.updateUserTokens(userId, {
           spotifyAccessToken: tokenData.access_token,
           spotifyRefreshToken: tokenData.refresh_token
@@ -674,7 +674,7 @@ export function registerAuthRoutes(app: Express) {
     try {
       // Extract user ID from state
       const [userId] = (state as string).split(':');
-      
+
       const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -750,7 +750,7 @@ export function registerAuthRoutes(app: Express) {
 
     try {
       const [userId] = (state as string).split(':');
-      
+
       const tokenResponse = await fetch('https://accounts.spotify.com/api/token', {
         method: 'POST',
         headers: {
@@ -826,7 +826,7 @@ export function registerAuthRoutes(app: Express) {
 
     try {
       const [userId] = (state as string).split(':');
-      
+
       const tokenResponse = await fetch('https://www.strava.com/oauth/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -971,31 +971,112 @@ export function registerAuthRoutes(app: Express) {
     }
   });
 
+  // Token refresh endpoint
+  app.post("/api/integrations/:service/refresh", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { service } = req.params;
+      const userData = req.user;
+
+      if (service === 'google' && userData.googleRefreshToken) {
+        const config = OAUTH_CONFIGS.google;
+        const refreshResponse = await fetch('https://oauth2.googleapis.com/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: config.clientId,
+            client_secret: config.clientSecret,
+            refresh_token: userData.googleRefreshToken,
+            grant_type: 'refresh_token'
+          })
+        });
+
+        if (refreshResponse.ok) {
+          const tokens = await refreshResponse.json();
+          await storage.updateUserTokens(userData.id, {
+            googleAccessToken: tokens.access_token
+          });
+          res.json({ success: true, message: 'Token refreshed' });
+        } else {
+          res.status(400).json({ error: 'Failed to refresh token' });
+        }
+      } else if (service === 'spotify' && userData.spotifyRefreshToken) {
+        const config = OAUTH_CONFIGS.spotify;
+        const refreshResponse = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Authorization': `Basic ${Buffer.from(`${config.clientId}:${config.clientSecret}`).toString('base64')}`
+          },
+          body: new URLSearchParams({
+            grant_type: 'refresh_token',
+            refresh_token: userData.spotifyRefreshToken
+          })
+        });
+
+        if (refreshResponse.ok) {
+          const tokens = await refreshResponse.json();
+          await storage.updateUserTokens(userData.id, {
+            spotifyAccessToken: tokens.access_token
+          });
+          res.json({ success: true, message: 'Token refreshed' });
+        } else {
+          res.status(400).json({ error: 'Failed to refresh token' });
+        }
+      } else if (service === 'strava' && userData.stravaRefreshToken) {
+        const config = OAUTH_CONFIGS.strava;
+        const refreshResponse = await fetch('https://www.strava.com/oauth/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: config.clientId,
+            client_secret: config.clientSecret,
+            grant_type: 'refresh_token',
+            refresh_token: userData.stravaRefreshToken
+          })
+        });
+
+        if (refreshResponse.ok) {
+          const tokens = await refreshResponse.json();
+          await storage.updateUserTokens(userData.id, {
+            stravaAccessToken: tokens.access_token
+          });
+          res.json({ success: true, message: 'Token refreshed' });
+        } else {
+          res.status(400).json({ error: 'Failed to refresh token' });
+        }
+      } else if (service === 'instagram' && userData.instagramAccessToken) {
+        // Instagram API does not support refresh tokens in the same way,
+        // access tokens are valid for 1 hour. For longer persistence, re-authentication is needed.
+        // We can check if it's expired and inform the user.
+        res.status(400).json({ error: 'Instagram tokens cannot be refreshed directly. Re-authenticate to continue.' });
+      } else {
+        res.status(400).json({ error: 'Refresh not supported for this service or missing refresh token' });
+      }
+    } catch (error) {
+      console.error('Token refresh error:', error);
+      res.status(500).json({ error: "Failed to refresh token" });
+    }
+  });
+
   // Check connection status
   app.get("/api/integrations/:service/status", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const { service } = req.params;
-      const userId = req.user!.id;
-
-      const userData = await storage.getUser(userId);
-
-      if (!userData) {
-        return res.status(404).json({ error: "User not found" });
-      }
+      const userData = req.user;
       let connected = false;
 
       switch (service) {
+        case 'google':
         case 'google-fit':
         case 'google-calendar':
         case 'youtube':
-        case 'google':
           connected = !!(userData.googleAccessToken && userData.googleRefreshToken);
           break;
         case 'spotify':
           connected = !!(userData.spotifyAccessToken && userData.spotifyRefreshToken);
           break;
         case 'steam':
-          connected = !!userData.steamId;
+          connected = !!(userData.steamId);
           break;
         case 'strava':
           connected = !!(userData.stravaAccessToken && userData.stravaRefreshToken);
@@ -1051,7 +1132,7 @@ export function registerAuthRoutes(app: Express) {
     try {
       const [userId] = (state as string).split(':');
       const config = OAUTH_CONFIGS.instagram;
-      
+
       const tokenResponse = await fetch('https://api.instagram.com/oauth/access_token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

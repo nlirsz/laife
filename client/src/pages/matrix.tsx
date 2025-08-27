@@ -75,10 +75,10 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
   {
     id: 'steam',
     name: 'Steam',
-    description: 'Monitore suas atividades de jogos',
+    description: 'Conecte usando seu Steam ID para ver dados de jogos',
     icon: Gamepad2,
     category: 'entertainment',
-    features: ['Tempo de jogo', 'Conquistas', 'Jogos favoritos', 'Estatísticas'],
+    features: ['Perfil público', 'Jogos recentes', 'Conquistas', 'Estatísticas'],
     authUrl: '/api/integrations/connect/steam',
     color: 'from-blue-800 to-blue-900',
     status: 'disconnected'
@@ -177,6 +177,28 @@ export default function Matrix() {
       if (response.ok) {
         const data = await response.json();
         return data.connected;
+      } else if (response.status === 401) {
+        // Try to refresh token if possible
+        const refreshResponse = await fetch(`/api/integrations/${integrationId}/refresh`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (refreshResponse.ok) {
+          // Retry status check after refresh
+          const retryResponse = await fetch(`/api/integrations/${integrationId}/status`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          
+          if (retryResponse.ok) {
+            const data = await retryResponse.json();
+            return data.connected;
+          }
+        }
       }
       return false;
     } catch (error) {
