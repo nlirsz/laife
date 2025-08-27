@@ -11,9 +11,17 @@ const app = express();
 
 // Security headers for OAuth compatibility
 app.use((req, res, next) => {
-  // Allow same-origin popup communication
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+  // Allow popup communication for OAuth flows
+  res.setHeader('Cross-Origin-Opener-Policy', 'unsafe-none');
+  // Remove COEP header that can block OAuth popups
+  // res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+  
+  // Add CORS headers for OAuth callbacks
+  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  
   next();
 });
 const server = createServer(app);

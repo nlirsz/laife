@@ -352,12 +352,22 @@ export function registerAuthRoutes(app: Express) {
                 success: true, 
                 service: 'spotify',
                 message: 'Spotify conectado com sucesso!'
-              }, window.location.origin);
+              }, '*');
             } catch(e) {
               console.error('Failed to send success message:', e);
+              // Fallback - try with specific origin
+              try {
+                window.opener.postMessage({ 
+                  success: true, 
+                  service: 'spotify',
+                  message: 'Spotify conectado com sucesso!'
+                }, '${getBaseUrl()}');
+              } catch(e2) {
+                console.error('Fallback also failed:', e2);
+              }
             }
           }
-          setTimeout(() => window.close(), 1000);
+          setTimeout(() => window.close(), 500);
         </script>
       `);
     } catch (error) {
@@ -495,12 +505,22 @@ export function registerAuthRoutes(app: Express) {
                 success: true, 
                 service: 'strava',
                 message: 'Strava conectado com sucesso!'
-              }, window.location.origin);
+              }, '*');
             } catch(e) {
               console.error('Failed to send success message:', e);
+              // Fallback
+              try {
+                window.opener.postMessage({ 
+                  success: true, 
+                  service: 'strava',
+                  message: 'Strava conectado com sucesso!'
+                }, '${getBaseUrl()}');
+              } catch(e2) {
+                console.error('Fallback also failed:', e2);
+              }
             }
           }
-          setTimeout(() => window.close(), 1000);
+          setTimeout(() => window.close(), 500);
         </script>
       `);
     } catch (error) {
@@ -658,12 +678,22 @@ export function registerAuthRoutes(app: Express) {
                 success: true, 
                 service: 'steam',
                 message: 'Steam conectado com sucesso!'
-              }, window.location.origin);
+              }, '*');
             } catch(e) {
               console.error('Failed to send success message:', e);
+              // Fallback
+              try {
+                window.opener.postMessage({ 
+                  success: true, 
+                  service: 'steam',
+                  message: 'Steam conectado com sucesso!'
+                }, '${getBaseUrl()}');
+              } catch(e2) {
+                console.error('Fallback also failed:', e2);
+              }
             }
           }
-          setTimeout(() => window.close(), 1000);
+          setTimeout(() => window.close(), 500);
         </script>
       `);
     } catch (error) {
