@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useToast } from "./use-toast";
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
@@ -6,7 +5,7 @@ import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 // Função para fazer chamadas reais à API
 const apiRequest = async (url: string, options?: RequestInit) => {
   const token = localStorage.getItem('token');
-  
+
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -75,7 +74,7 @@ export function useConnections() {
 
         // Dimensões otimizadas para cada serviço
         let popupFeatures = 'width=600,height=700,scrollbars=yes,resizable=yes,menubar=no,toolbar=no,status=no,location=no';
-        
+
         if (service === 'steam') {
           popupFeatures = 'width=800,height=600,scrollbars=yes,resizable=yes,menubar=no,toolbar=no,status=no,location=no';
         }
@@ -96,15 +95,15 @@ export function useConnections() {
 
         const handleMessage = (event: MessageEvent) => {
           console.log(`Received message for ${service}:`, event.data);
-          
+
           // Verificar origem - mais permissivo para Replit
           const allowedOrigins = [
             window.location.origin,
             'https://life-flow-nlabz.replit.app',
             'https://replit.app'
           ];
-          
-          const isValidOrigin = allowedOrigins.some(origin => 
+
+          const isValidOrigin = allowedOrigins.some(origin =>
             event.origin === origin || event.origin.includes('replit.app')
           );
 
@@ -114,7 +113,7 @@ export function useConnections() {
           }
 
           // Verificar se é mensagem para o serviço correto
-          const isServiceMatch = event.data.service === service || 
+          const isServiceMatch = event.data.service === service ||
             (service.startsWith('google') && event.data.service === 'google') ||
             (service === 'google-fit' && event.data.service === 'google') ||
             (service === 'google-calendar' && event.data.service === 'google') ||
@@ -124,25 +123,25 @@ export function useConnections() {
             console.log(`${service} authentication successful`);
             popup.close();
             window.removeEventListener('message', handleMessage);
-            
+
             toast({
               title: "Conexão Realizada",
               description: event.data.message || `${service} conectado com sucesso!`,
               variant: "default"
             });
-            
+
             resolve(event.data);
           } else if (event.data.error) {
             console.error(`${service} authentication error:`, event.data.error);
             popup.close();
             window.removeEventListener('message', handleMessage);
-            
+
             toast({
               title: "Erro na Conexão",
               description: event.data.error,
               variant: "destructive"
             });
-            
+
             reject(new Error(event.data.error));
           }
         };
@@ -155,13 +154,13 @@ export function useConnections() {
             clearInterval(checkClosed);
             window.removeEventListener('message', handleMessage);
             console.log(`${service} popup was closed manually`);
-            
+
             toast({
               title: "Conexão Cancelada",
               description: "A janela de autenticação foi fechada.",
               variant: "default"
             });
-            
+
             reject(new Error('Conexão foi cancelada pelo usuário'));
           }
         }, 1000);
@@ -172,13 +171,13 @@ export function useConnections() {
             popup.close();
             clearInterval(checkClosed);
             window.removeEventListener('message', handleMessage);
-            
+
             toast({
               title: "Timeout",
               description: "A autenticação demorou muito. Tente novamente.",
               variant: "destructive"
             });
-            
+
             reject(new Error('Timeout na autenticação. Tente novamente.'));
           }
         }, 300000);
@@ -210,7 +209,7 @@ export function useConnections() {
     onSuccess: (data, service) => {
       queryClient.invalidateQueries({ queryKey: ['connection-status'] });
       queryClient.invalidateQueries({ queryKey: ['integrations'] });
-      
+
       toast({
         title: "Desconectado",
         description: `${service} desconectado com sucesso!`,

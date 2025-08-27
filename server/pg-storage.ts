@@ -72,10 +72,23 @@ export class PgStorage implements IStorage {
     spotifyRefreshToken?: string;
     steamApiKey?: string;
     steamId?: string;
+    steamProfile?: string;
     stravaAccessToken?: string;
     stravaRefreshToken?: string;
+    instagramAccessToken?: string;
+    instagramUserId?: string;
   }) {
-    await db.update(users).set(tokens).where(eq(users.id, userId));
+    // Filter out undefined values to prevent overwriting existing data
+    const cleanTokens = Object.fromEntries(
+      Object.entries(tokens).filter(([_, value]) => value !== undefined)
+    );
+    
+    console.log(`Updating tokens for user ${userId}:`, Object.keys(cleanTokens));
+    
+    if (Object.keys(cleanTokens).length > 0) {
+      await db.update(users).set(cleanTokens).where(eq(users.id, userId));
+      console.log(`Successfully updated tokens for user ${userId}`);
+    }
   }
 
   private async createDefaultLifeAreas(userId: string) {

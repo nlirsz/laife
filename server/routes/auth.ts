@@ -321,24 +321,32 @@ export function registerAuthRoutes(app: Express) {
         throw new Error(`Token exchange failed: ${tokenData.error_description || tokenData.error}`);
       }
 
-      // Get authenticated user or create demo user
-      let userId = "demo-user-id";
+      // For OAuth login flow, create or find user by email from Spotify profile
       try {
-        let user = await storage.getUserByEmail("demo@lifeflow.com");
-        if (!user) {
-          user = await storage.createUser({
-            username: "demo",
-            name: "Demo User", 
-            email: "demo@lifeflow.com"
-          });
-        }
-        userId = user.id;
-
-        await storage.updateUserTokens(userId, {
-          spotifyAccessToken: tokenData.access_token,
-          spotifyRefreshToken: tokenData.refresh_token
+        const profileResponse = await fetch('https://api.spotify.com/v1/me', {
+          headers: {
+            'Authorization': `Bearer ${tokenData.access_token}`
+          }
         });
-        console.log(`Spotify tokens saved successfully for user: ${userId}`);
+
+        if (profileResponse.ok) {
+          const profile = await profileResponse.json();
+          let user = await storage.getUserByEmail(profile.email);
+          
+          if (!user) {
+            user = await storage.createUser({
+              username: profile.display_name || profile.id,
+              name: profile.display_name || profile.id,
+              email: profile.email
+            });
+          }
+
+          await storage.updateUserTokens(user.id, {
+            spotifyAccessToken: tokenData.access_token,
+            spotifyRefreshToken: tokenData.refresh_token
+          });
+          console.log(`Spotify tokens saved successfully for user: ${profile.email}`);
+        }
       } catch (error) {
         console.error('Error saving Spotify tokens:', error);
       }
@@ -473,28 +481,28 @@ export function registerAuthRoutes(app: Express) {
         throw new Error(`Token exchange failed: ${tokenData.message || tokenData.error}`);
       }
 
-      // Get authenticated user or create demo user
-      let userId = "demo-user-id";
+      // For OAuth login flow, the tokenData already contains athlete info
       try {
-        let user = await storage.getUserByEmail("demo@lifeflow.com");
+        const athleteData = tokenData.athlete;
+        let email = `strava_${athleteData.id}@strava.local`;
+        let user = await storage.getUserByEmail(email);
+        
         if (!user) {
           user = await storage.createUser({
-            username: "demo",
-            name: "Demo User",
-            email: "demo@lifeflow.com"
+            username: `${athleteData.firstname}_${athleteData.lastname}`.toLowerCase().replace(' ', '_'),
+            name: `${athleteData.firstname} ${athleteData.lastname}`,
+            email: email
           });
         }
-        userId = user.id;
+
+        await storage.updateUserTokens(user.id, {
+          stravaAccessToken: tokenData.access_token,
+          stravaRefreshToken: tokenData.refresh_token
+        });
+        console.log(`Strava tokens saved successfully for user: ${email}`);
       } catch (error) {
-        console.log('Using default demo user ID');
+        console.error('Error saving Strava tokens:', error);
       }
-
-      await storage.updateUserTokens(userId, {
-        stravaAccessToken: tokenData.access_token,
-        stravaRefreshToken: tokenData.refresh_token
-      });
-
-      console.log(`Strava tokens saved successfully for user: ${userId}`);
 
       res.send(`
         <script>
@@ -646,28 +654,28 @@ export function registerAuthRoutes(app: Express) {
         }
       }
 
-      // Get authenticated user or create demo user
-      let userId = "demo-user-id";
+      // For Steam OpenID, create user using Steam profile data
       try {
-        let user = await storage.getUserByEmail("demo@lifeflow.com");
+        let email = `steam_${steamId}@steam.local`;
+        let user = await storage.getUserByEmail(email);
+        
         if (!user) {
+          const username = steamProfile?.personaname || `steam_${steamId}`;
           user = await storage.createUser({
-            username: "demo",
-            name: "Demo User",
-            email: "demo@lifeflow.com"
+            username: username,
+            name: steamProfile?.realname || username,
+            email: email
           });
         }
-        userId = user.id;
+
+        await storage.updateUserTokens(user.id, {
+          steamId: steamId,
+          steamProfile: steamProfile ? JSON.stringify(steamProfile) : undefined
+        });
+        console.log(`Steam authentication successful for user: ${email}`);
       } catch (error) {
-        console.log('Using default demo user ID');
+        console.error('Error saving Steam tokens:', error);
       }
-
-      await storage.updateUserTokens(userId, {
-        steamId: steamId,
-        steamProfile: steamProfile ? JSON.stringify(steamProfile) : undefined
-      });
-
-      console.log(`Steam authentication successful for user: ${userId}`);
 
       res.send(`
         <script>
