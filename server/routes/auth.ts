@@ -736,8 +736,13 @@ export function registerAuthRoutes(app: Express) {
       console.error('Spotify OAuth error:', error);
       return res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Acesso negado pelo Spotify', service: 'spotify' }, '*');
-          window.close();
+          console.log('Spotify error:', '${error}');
+          try {
+            window.opener?.postMessage({ error: 'Acesso negado pelo Spotify', service: 'spotify' }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
@@ -745,8 +750,13 @@ export function registerAuthRoutes(app: Express) {
     if (!code || !state) {
       return res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Dados de autorização inválidos', service: 'spotify' }, '*');
-          window.close();
+          console.log('Missing code or state');
+          try {
+            window.opener?.postMessage({ error: 'Dados de autorização inválidos', service: 'spotify' }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
@@ -788,16 +798,33 @@ export function registerAuthRoutes(app: Express) {
 
       res.send(`
         <script>
-          window.opener?.postMessage({ success: true, service: 'spotify', message: 'Spotify conectado com sucesso!' }, '*');
-          window.close();
+          console.log('Spotify success');
+          try {
+            window.opener?.postMessage({ 
+              success: true, 
+              service: 'spotify', 
+              message: 'Spotify conectado com sucesso!' 
+            }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send success message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     } catch (error) {
       console.error('Spotify integration error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Falha na conexão com Spotify: ${error.message}', service: 'spotify' }, '*');
-          window.close();
+          console.log('Spotify integration error:', '${error.message}');
+          try {
+            window.opener?.postMessage({ 
+              error: 'Falha na conexão com Spotify: ${error.message}', 
+              service: 'spotify' 
+            }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send error message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
@@ -815,11 +842,19 @@ export function registerAuthRoutes(app: Express) {
   app.get("/api/integrations/connect/strava/callback", async (req, res) => {
     const { code, state, error } = req.query;
 
+    console.log('Strava callback received:', { code: !!code, state, error });
+
     if (error) {
+      console.error('Strava OAuth error:', error);
       return res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Acesso negado pelo Strava', service: 'strava' }, '*');
-          window.close();
+          console.log('Strava error:', '${error}');
+          try {
+            window.opener?.postMessage({ error: 'Acesso negado pelo Strava', service: 'strava' }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
@@ -827,14 +862,20 @@ export function registerAuthRoutes(app: Express) {
     if (!code || !state) {
       return res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Dados de autorização inválidos', service: 'strava' }, '*');
-          window.close();
+          console.log('Missing code or state');
+          try {
+            window.opener?.postMessage({ error: 'Dados de autorização inválidos', service: 'strava' }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
 
     try {
       const [userId] = (state as string).split(':');
+      console.log('Processing Strava callback for user:', userId);
 
       const tokenResponse = await fetch('https://www.strava.com/oauth/token', {
         method: 'POST',
@@ -848,8 +889,10 @@ export function registerAuthRoutes(app: Express) {
       });
 
       const tokenData = await tokenResponse.json();
+      console.log('Strava token response status:', tokenResponse.status);
 
       if (!tokenResponse.ok) {
+        console.error('Strava token error:', tokenData);
         throw new Error(`Token exchange failed: ${tokenData.message || tokenData.error}`);
       }
 
@@ -858,20 +901,37 @@ export function registerAuthRoutes(app: Express) {
         stravaRefreshToken: tokenData.refresh_token
       });
 
-      console.log(`Strava integration connected for user: ${userId}`);
+      console.log(`Strava integration connected successfully for user: ${userId}`);
 
       res.send(`
         <script>
-          window.opener?.postMessage({ success: true, service: 'strava', message: 'Strava conectado com sucesso!' }, '*');
-          window.close();
+          console.log('Strava success');
+          try {
+            window.opener?.postMessage({ 
+              success: true, 
+              service: 'strava', 
+              message: 'Strava conectado com sucesso!' 
+            }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send success message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     } catch (error) {
       console.error('Strava integration error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Falha na conexão com Strava', service: 'strava' }, '*');
-          window.close();
+          console.log('Strava integration error:', '${error.message}');
+          try {
+            window.opener?.postMessage({ 
+              error: 'Falha na conexão com Strava: ${error.message}', 
+              service: 'strava' 
+            }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send error message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
@@ -907,7 +967,17 @@ export function registerAuthRoutes(app: Express) {
 
       if (mode !== 'id_res') {
         console.error('Invalid OpenID mode:', mode);
-        throw new Error('Invalid OpenID response');
+        return res.send(`
+          <script>
+            console.log('Steam auth cancelled');
+            try {
+              window.opener?.postMessage({ error: 'Autenticação Steam cancelada', service: 'steam' }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send message:', e);
+            }
+            setTimeout(() => window.close(), 1000);
+          </script>
+        `);
       }
 
       if (!identity && !claimedId) {
@@ -952,16 +1022,33 @@ export function registerAuthRoutes(app: Express) {
 
       res.send(`
         <script>
-          window.opener?.postMessage({ success: true, service: 'steam', message: 'Steam conectado com sucesso!' }, '*');
-          window.close();
+          console.log('Steam success');
+          try {
+            window.opener?.postMessage({ 
+              success: true, 
+              service: 'steam', 
+              message: 'Steam conectado com sucesso!' 
+            }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send success message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     } catch (error) {
       console.error('Steam integration error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Falha na conexão com Steam: ${error.message}', service: 'steam' }, '*');
-          window.close();
+          console.log('Steam integration error:', '${error.message}');
+          try {
+            window.opener?.postMessage({ 
+              error: 'Falha na conexão com Steam: ${error.message}', 
+              service: 'steam' 
+            }, window.location.origin);
+          } catch(e) {
+            console.error('Failed to send error message:', e);
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
