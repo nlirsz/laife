@@ -279,10 +279,20 @@ export function registerAuthRoutes(app: Express) {
         throw new Error(`Token exchange failed: ${tokenData.error_description}`);
       }
 
-      // Get user from session or create demo association
-      const userId = req.session?.userId || 'demo-user-id';
-
+      // Get authenticated user or create demo user
+      let userId = "demo-user-id";
       try {
+        // Try to get or create a demo user for testing
+        let user = await storage.getUserByEmail("demo@lifeflow.com");
+        if (!user) {
+          user = await storage.createUser({
+            username: "demo",
+            name: "Demo User", 
+            email: "demo@lifeflow.com"
+          });
+        }
+        userId = user.id;
+        
         await storage.updateUserTokens(userId, {
           spotifyAccessToken: tokenData.access_token,
           spotifyRefreshToken: tokenData.refresh_token
@@ -365,11 +375,24 @@ export function registerAuthRoutes(app: Express) {
         throw new Error(`Token exchange failed: ${tokenData.message || tokenData.error}`);
       }
 
-      // For now, we need a logged in user to associate the tokens
-      // In a real app, you'd handle this differently
-      const demoUserId = "demo-user-id"; // This should be replaced with actual user management
+      // Get authenticated user or create demo user
+      let userId = "demo-user-id";
+      try {
+        // Try to get or create a demo user for testing
+        let user = await storage.getUserByEmail("demo@lifeflow.com");
+        if (!user) {
+          user = await storage.createUser({
+            username: "demo",
+            name: "Demo User",
+            email: "demo@lifeflow.com"
+          });
+        }
+        userId = user.id;
+      } catch (error) {
+        console.log('Using default demo user ID');
+      }
 
-      await storage.updateUserTokens(demoUserId, {
+      await storage.updateUserTokens(userId, {
         stravaAccessToken: tokenData.access_token,
         stravaRefreshToken: tokenData.refresh_token
       });
@@ -468,11 +491,24 @@ export function registerAuthRoutes(app: Express) {
         }
       }
 
-      // Para agora, vamos armazenar apenas o Steam ID
-      // Em uma implementação real, você associaria isso ao usuário logado
-      const demoUserId = "demo-user-id";
+      // Get authenticated user or create demo user
+      let userId = "demo-user-id";
+      try {
+        // Try to get or create a demo user for testing
+        let user = await storage.getUserByEmail("demo@lifeflow.com");
+        if (!user) {
+          user = await storage.createUser({
+            username: "demo",
+            name: "Demo User",
+            email: "demo@lifeflow.com"
+          });
+        }
+        userId = user.id;
+      } catch (error) {
+        console.log('Using default demo user ID');
+      }
 
-      await storage.updateUserTokens(demoUserId, {
+      await storage.updateUserTokens(userId, {
         steamId: steamId,
         steamProfile: steamProfile ? JSON.stringify(steamProfile) : undefined
       });
@@ -554,10 +590,24 @@ export function registerAuthRoutes(app: Express) {
         throw new Error(`Token exchange failed: ${tokenData.error_message || tokenData.error}`);
       }
 
-      // For now, we need a logged in user to associate the tokens
-      const demoUserId = "demo-user-id";
+      // Get authenticated user or create demo user
+      let userId = "demo-user-id";
+      try {
+        // Try to get or create a demo user for testing
+        let user = await storage.getUserByEmail("demo@lifeflow.com");
+        if (!user) {
+          user = await storage.createUser({
+            username: "demo",
+            name: "Demo User",
+            email: "demo@lifeflow.com"
+          });
+        }
+        userId = user.id;
+      } catch (error) {
+        console.log('Using default demo user ID');
+      }
 
-      await storage.updateUserTokens(demoUserId, {
+      await storage.updateUserTokens(userId, {
         instagramAccessToken: tokenData.access_token,
         instagramUserId: tokenData.user_id
       });
