@@ -24,6 +24,7 @@ import Goals from "./pages/goals";
 import Journal from "./pages/journal";
 import Insights from "./pages/insights";
 import Profile from "./pages/profile";
+import PrivacyPolicy from "./pages/privacy-policy";
 import Terminal from "./pages/terminal";
 import Matrix from "./pages/matrix";
 import Mainframe from "./pages/mainframe";
@@ -109,6 +110,7 @@ function AuthenticatedApp() {
           <Route path="/journal" component={Journal} />
           <Route path="/insights" component={Insights} />
           <Route path="/profile" component={Profile} />
+          <Route path="/privacy-policy" component={<PrivacyPolicy />} />
           <Route path="/terminal" component={Terminal} />
           <Route path="/matrix" component={Matrix} />
           <Route path="/mainframe" component={Mainframe} />
@@ -154,12 +156,12 @@ function AuthWrapper() {
   if (token && storedUser) {
     try {
       const parsedUser = JSON.parse(storedUser);
-      
+
       // Basic token validation - check if it's not expired
       if (token.split('.').length === 3) {
         const tokenPayload = JSON.parse(atob(token.split('.')[1]));
         const currentTime = Math.floor(Date.now() / 1000);
-        
+
         if (tokenPayload.exp && tokenPayload.exp > currentTime && tokenPayload.userId) {
           return <AuthenticatedApp />;
         } else {

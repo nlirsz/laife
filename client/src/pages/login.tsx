@@ -342,7 +342,15 @@ export default function Login() {
 
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-400">
-                Ao entrar, você concorda em conectar suas contas do Google, Spotify, Steam, Strava e outras plataformas para uma experiência personalizada.
+                Ao entrar, você concorda com nossa{" "}
+                <a 
+                  href="/#/privacy-policy" 
+                  target="_blank"
+                  className="text-blue-400 hover:text-blue-300 underline"
+                >
+                  Política de Privacidade
+                </a>{" "}
+                e autoriza a conexão de suas contas para uma experiência personalizada.
               </p>
             </div>
           </CardContent>

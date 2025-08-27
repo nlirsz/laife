@@ -1,10 +1,11 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import path from "path";
 import { storage } from "./storage";
-import { 
-  insertLifeAreaSchema, 
-  insertGoalSchema, 
-  insertJournalEntrySchema, 
+import {
+  insertLifeAreaSchema,
+  insertGoalSchema,
+  insertJournalEntrySchema,
   insertProgressEntrySchema,
   insertInsightSchema,
   insertTodayTaskSchema,
@@ -422,6 +423,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerInsightRoutes(app);
   registerIntegrationRoutes(app);
   registerAuthRoutes(app);
+
+  // Privacy policy route for OAuth compliance
+  app.get("/privacy-policy", (req, res) => {
+    res.redirect("/#/privacy-policy");
+  });
 
   const httpServer = createServer(app);
   return httpServer;
