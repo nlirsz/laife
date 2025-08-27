@@ -8,9 +8,7 @@ const OAUTH_CONFIGS = {
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID || '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-    redirectUri: process.env.REPL_URL 
-      ? `${process.env.REPL_URL}/api/auth/google/callback`
-      : 'http://localhost:5000/api/auth/google/callback',
+    redirectUri: 'https://life-flow-nlabz.replit.app/api/auth/google/callback',
     scope: [
       'https://www.googleapis.com/auth/userinfo.email',
       'https://www.googleapis.com/auth/userinfo.profile',
@@ -23,9 +21,7 @@ const OAUTH_CONFIGS = {
   spotify: {
     clientId: process.env.SPOTIFY_CLIENT_ID || '',
     clientSecret: process.env.SPOTIFY_CLIENT_SECRET || '',
-    redirectUri: process.env.REPL_URL
-      ? `${process.env.REPL_URL}/api/auth/spotify/callback`
-      : 'http://localhost:5000/api/auth/spotify/callback',
+    redirectUri: 'https://life-flow-nlabz.replit.app/api/auth/spotify/callback',
     scope: [
       'user-read-email',
       'user-read-private',
@@ -37,9 +33,7 @@ const OAUTH_CONFIGS = {
   strava: {
     clientId: process.env.STRAVA_CLIENT_ID || '',
     clientSecret: process.env.STRAVA_CLIENT_SECRET || '',
-    redirectUri: process.env.REPL_URL
-      ? `${process.env.REPL_URL}/api/auth/strava/callback`
-      : 'http://localhost:5000/api/auth/strava/callback',
+    redirectUri: 'https://life-flow-nlabz.replit.app/api/auth/strava/callback',
     scope: 'read,activity:read_all'
   }
 };
@@ -213,8 +207,7 @@ export function registerAuthRoutes(app: Express) {
   // Spotify OAuth  
   app.get("/api/auth/spotify", (req, res) => {
     const scope = 'user-read-private user-read-email user-read-recently-played user-top-read';
-    const baseUrl = process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000';
-    const redirectUri = `${baseUrl}/api/auth/spotify/callback`;
+    const redirectUri = 'https://life-flow-nlabz.replit.app/api/auth/spotify/callback';
     const authUrl = `https://accounts.spotify.com/authorize?response_type=code&client_id=${process.env.SPOTIFY_CLIENT_ID}&scope=${encodeURIComponent(scope)}&redirect_uri=${encodeURIComponent(redirectUri)}`;
 
     res.redirect(authUrl);
@@ -228,8 +221,7 @@ export function registerAuthRoutes(app: Express) {
     }
 
     try {
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000';
-      const redirectUri = `${baseUrl}/api/auth/spotify/callback`;
+      const redirectUri = 'https://life-flow-nlabz.replit.app/api/auth/spotify/callback';
 
       const tokenResponse = await fetch('https://accounts.spotify.com/api/token', {
         method: 'POST',
@@ -279,8 +271,7 @@ export function registerAuthRoutes(app: Express) {
   // Strava OAuth
   app.get("/api/auth/strava", (req, res) => {
     const scope = 'read,activity:read_all';
-    const baseUrl = process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000';
-    const redirectUri = `${baseUrl}/api/auth/strava/callback`;
+    const redirectUri = 'https://life-flow-nlabz.replit.app/api/auth/strava/callback';
     const authUrl = `https://www.strava.com/oauth/authorize?client_id=${process.env.STRAVA_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&approval_prompt=force&scope=${scope}`;
 
     res.redirect(authUrl);
@@ -294,8 +285,7 @@ export function registerAuthRoutes(app: Express) {
     }
 
     try {
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000';
-      const redirectUri = `${baseUrl}/api/auth/strava/callback`;
+      const redirectUri = 'https://life-flow-nlabz.replit.app/api/auth/strava/callback';
 
       const tokenResponse = await fetch('https://www.strava.com/oauth/token', {
         method: 'POST',
