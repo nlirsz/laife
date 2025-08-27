@@ -4,9 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Activity, Calendar, Music, Gamepad2, Mountain, Youtube, 
-  Dumbbell, Instagram, Settings, RefreshCw, CheckCircle, 
+import {
+  Activity, Calendar, Music, Gamepad2, Mountain, Youtube,
+  Dumbbell, Instagram, Settings, RefreshCw, CheckCircle,
   XCircle, Clock, AlertCircle, Loader2, ExternalLink, Plus, X,
   Heart, Briefcase, DollarSign, TrendingUp
 } from 'lucide-react';
@@ -35,7 +35,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Dumbbell,
     category: 'health',
     features: ['Passos diários', 'Calorias queimadas', 'Distância percorrida', 'Frequência cardíaca'],
-    authUrl: '/api/auth/google',
+    authUrl: '/api/integrations/connect/google',
     color: 'from-red-500 to-red-600',
     status: 'disconnected'
   },
@@ -46,7 +46,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Calendar,
     category: 'productivity',
     features: ['Eventos próximos', 'Lembretes', 'Análise de tempo', 'Sincronização automática'],
-    authUrl: '/api/auth/google',
+    authUrl: '/api/integrations/connect/google',
     color: 'from-blue-500 to-blue-600',
     status: 'disconnected'
   },
@@ -57,7 +57,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Music,
     category: 'entertainment',
     features: ['Músicas mais tocadas', 'Tempo de escuta', 'Humor musical', 'Playlists'],
-    authUrl: '/api/auth/spotify',
+    authUrl: '/api/integrations/connect/spotify',
     color: 'from-green-500 to-green-600',
     status: 'disconnected'
   },
@@ -68,7 +68,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Youtube,
     category: 'entertainment',
     features: ['Tempo assistido', 'Categorias preferidas', 'Produtividade', 'Histórico'],
-    authUrl: '/api/auth/google',
+    authUrl: '/api/integrations/connect/google',
     color: 'from-red-500 to-red-700',
     status: 'disconnected'
   },
@@ -79,7 +79,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Gamepad2,
     category: 'entertainment',
     features: ['Tempo de jogo', 'Conquistas', 'Jogos favoritos', 'Estatísticas'],
-    authUrl: '/api/auth/steam',
+    authUrl: '/api/integrations/connect/steam',
     color: 'from-blue-800 to-blue-900',
     status: 'disconnected'
   },
@@ -90,7 +90,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Mountain,
     category: 'health',
     features: ['Atividades recentes', 'Performance', 'Rotas', 'Comunidade'],
-    authUrl: '/api/auth/strava',
+    authUrl: '/api/integrations/connect/strava',
     color: 'from-orange-500 to-orange-600',
     status: 'disconnected'
   },
@@ -101,7 +101,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Instagram,
     category: 'social',
     features: ['Posts recentes', 'Stories', 'Insights', 'Engagement'],
-    authUrl: '/api/auth/instagram',
+    authUrl: '/api/integrations/connect/instagram',
     color: 'from-pink-500 to-purple-600',
     status: 'disconnected'
   }
@@ -132,7 +132,7 @@ const StatusBadge = ({ status, lastSync }: { status: IntegrationConfig['status']
 
   const getStatusText = () => {
     switch (status) {
-      case 'connected': 
+      case 'connected':
         return lastSync ? `Conectado • ${lastSync.toLocaleDateString()}` : 'Conectado';
       case 'loading': return 'Conectando...';
       case 'error': return 'Erro na conexão';
@@ -186,9 +186,9 @@ export default function Matrix() {
   };
 
   const updateIntegrationStatus = (id: string, status: IntegrationConfig['status'], lastSync?: Date) => {
-    setIntegrations(prev => 
-      prev.map(integration => 
-        integration.id === id 
+    setIntegrations(prev =>
+      prev.map(integration =>
+        integration.id === id
           ? { ...integration, status, lastSync }
           : integration
       )
@@ -282,7 +282,7 @@ export default function Matrix() {
   const checkStatus = async (integrationId: string) => {
     const isConnected = await checkConnectionStatus(integrationId);
     updateIntegrationStatus(
-      integrationId, 
+      integrationId,
       isConnected ? 'connected' : 'disconnected',
       isConnected ? new Date() : undefined
     );
@@ -300,8 +300,8 @@ export default function Matrix() {
     refreshAllConnections();
   }, []);
 
-  const filteredIntegrations = selectedCategory === 'all' 
-    ? integrations 
+  const filteredIntegrations = selectedCategory === 'all'
+    ? integrations
     : integrations.filter(int => int.category === selectedCategory);
 
   const connectedCount = integrations.filter(int => int.status === 'connected').length;
@@ -322,9 +322,9 @@ export default function Matrix() {
               <Badge variant="outline" className="bg-green-900/20 text-green-400 border-green-400/20">
                 {connectedCount} de {integrations.length} conectados
               </Badge>
-              <Button 
-                onClick={refreshAllConnections} 
-                variant="outline" 
+              <Button
+                onClick={refreshAllConnections}
+                variant="outline"
                 size="sm"
                 disabled={isRefreshing}
                 className="bg-gray-900 border-gray-700 hover:bg-gray-800"
@@ -344,8 +344,8 @@ export default function Matrix() {
         <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="mb-8">
           <TabsList className="bg-gray-900 border-gray-700 p-1">
             {categories.map((category) => (
-              <TabsTrigger 
-                key={category.id} 
+              <TabsTrigger
+                key={category.id}
                 value={category.id}
                 className="flex items-center gap-2 data-[state=active]:bg-blue-600 data-[state=active]:text-white"
               >
@@ -398,7 +398,7 @@ export default function Matrix() {
                   <div className="pt-2">
                     {integration.status === 'connected' ? (
                       <div className="flex gap-2">
-                        <Button 
+                        <Button
                           onClick={() => disconnectIntegration(integration.id)}
                           variant="outline"
                           size="sm"
@@ -406,7 +406,7 @@ export default function Matrix() {
                         >
                           Desconectar
                         </Button>
-                        <Button 
+                        <Button
                           onClick={() => checkStatus(integration.id)}
                           variant="outline"
                           size="sm"
@@ -416,7 +416,7 @@ export default function Matrix() {
                         </Button>
                       </div>
                     ) : (
-                      <Button 
+                      <Button
                         onClick={() => connectIntegration(integration)}
                         disabled={integration.status === 'loading'}
                         className={`w-full bg-gradient-to-r ${integration.color} hover:opacity-90 text-white font-medium`}
