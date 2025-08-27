@@ -42,6 +42,9 @@ export function useConnections() {
 
         switch (service) {
           case 'google':
+          case 'google-fit':
+          case 'google-calendar':
+          case 'youtube':
             authUrl = '/api/integrations/connect/google';
             break;
           case 'spotify':
@@ -69,11 +72,18 @@ export function useConnections() {
         const handleMessage = (event: MessageEvent) => {
           if (event.origin !== window.location.origin) return;
 
-          if (event.data.success && event.data.service === service) {
+          // Handle both direct service match and google services
+          const isServiceMatch = event.data.service === service || 
+            (service.startsWith('google') && event.data.service === 'google') ||
+            (service === 'google-fit' && event.data.service === 'google') ||
+            (service === 'google-calendar' && event.data.service === 'google') ||
+            (service === 'youtube' && event.data.service === 'google');
+
+          if (event.data.success && isServiceMatch) {
             popup.close();
             window.removeEventListener('message', handleMessage);
             resolve(event.data);
-          } else if (event.data.error && event.data.service === service) {
+          } else if (event.data.error && isServiceMatch) {
             popup.close();
             window.removeEventListener('message', handleMessage);
             reject(new Error(event.data.error));

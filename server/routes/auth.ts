@@ -1003,12 +1003,94 @@ export function registerAuthRoutes(app: Express) {
         case 'instagram':
           connected = !!(userData.instagramAccessToken && userData.instagramUserId);
           break;
+        default:
+          connected = false;
       }
 
       res.json({ connected, service });
     } catch (error) {
       console.error('Status check error:', error);
       res.status(500).json({ error: "Failed to check status" });
+    }
+  });
+
+  app.get("/api/integrations/connect/instagram", requireAuth, (req: AuthenticatedRequest, res) => {
+    const state = `${req.user!.id}:instagram:${Date.now()}`;
+    const config = OAUTH_CONFIGS.instagram;
+    const authUrl = `https://api.instagram.com/oauth/authorize?` +
+      `client_id=${config.clientId}&` +
+      `redirect_uri=${encodeURIComponent(`${getBaseUrl()}/api/integrations/connect/instagram/callback`)}&` +
+      `scope=${config.scope}&` +
+      `response_type=code&` +
+      `state=${state}`;
+
+    res.redirect(authUrl);
+  });
+
+  app.get("/api/integrations/connect/instagram/callback", async (req, res) => {
+    const { code, state, error } = req.query;
+
+    if (error) {
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Acesso negado pelo Instagram', service: 'instagram' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    if (!code || !state) {
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Dados de autorização inválidos', service: 'instagram' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    try {
+      const [userId] = (state as string).split(':');
+      const config = OAUTH_CONFIGS.instagram;
+      
+      const tokenResponse = await fetch('https://api.instagram.com/oauth/access_token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: config.clientId,
+          client_secret: config.clientSecret,
+          grant_type: 'authorization_code',
+          redirect_uri: `${getBaseUrl()}/api/integrations/connect/instagram/callback`,
+          code: code as string
+        })
+      });
+
+      const tokenData = await tokenResponse.json();
+
+      if (!tokenResponse.ok) {
+        throw new Error(`Token exchange failed: ${tokenData.error_message || tokenData.error}`);
+      }
+
+      await storage.updateUserTokens(userId, {
+        instagramAccessToken: tokenData.access_token,
+        instagramUserId: tokenData.user_id
+      });
+
+      console.log(`Instagram integration connected for user: ${userId}`);
+
+      res.send(`
+        <script>
+          window.opener?.postMessage({ success: true, service: 'instagram', message: 'Instagram conectado com sucesso!' }, '*');
+          window.close();
+        </script>
+      `);
+    } catch (error) {
+      console.error('Instagram integration error:', error);
+      res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Falha na conexão com Instagram', service: 'instagram' }, '*');
+          window.close();
+        </script>
+      `);
     }
   });
 
@@ -1024,6 +1106,7 @@ export function registerAuthRoutes(app: Express) {
         case 'google-fit':
         case 'google-calendar':
         case 'youtube':
+        case 'google':
           updateData.googleAccessToken = undefined;
           updateData.googleRefreshToken = undefined;
           break;
