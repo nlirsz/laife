@@ -9,8 +9,8 @@ const OAUTH_CONFIGS = {
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID || '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-    redirectUri: process.env.NODE_ENV === 'production' 
-      ? 'https://your-app.replit.dev/api/auth/google/callback'
+    redirectUri: process.env.REPL_URL 
+      ? `${process.env.REPL_URL}/api/auth/google/callback`
       : 'http://localhost:5000/api/auth/google/callback',
     scope: [
       'https://www.googleapis.com/auth/userinfo.email',
@@ -24,8 +24,8 @@ const OAUTH_CONFIGS = {
   spotify: {
     clientId: process.env.SPOTIFY_CLIENT_ID || '',
     clientSecret: process.env.SPOTIFY_CLIENT_SECRET || '',
-    redirectUri: process.env.NODE_ENV === 'production'
-      ? 'https://your-app.replit.dev/api/auth/spotify/callback'
+    redirectUri: process.env.REPL_URL
+      ? `${process.env.REPL_URL}/api/auth/spotify/callback`
       : 'http://localhost:5000/api/auth/spotify/callback',
     scope: [
       'user-read-email',
@@ -38,8 +38,8 @@ const OAUTH_CONFIGS = {
   strava: {
     clientId: process.env.STRAVA_CLIENT_ID || '',
     clientSecret: process.env.STRAVA_CLIENT_SECRET || '',
-    redirectUri: process.env.NODE_ENV === 'production'
-      ? 'https://your-app.replit.dev/api/auth/strava/callback'
+    redirectUri: process.env.REPL_URL
+      ? `${process.env.REPL_URL}/api/auth/strava/callback`
       : 'http://localhost:5000/api/auth/strava/callback',
     scope: 'read,activity:read_all'
   }
