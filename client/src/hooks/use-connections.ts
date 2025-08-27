@@ -63,14 +63,27 @@ export function useConnections() {
             return reject(new Error('Serviço não suportado'));
         }
 
-        const popup = window.open(authUrl, 'oauth', 'width=600,height=700,scrollbars=yes,resizable=yes');
+        console.log(`Opening OAuth popup for ${service} at ${authUrl}`);
+
+        // Open popup with specific dimensions for each service
+        const popupFeatures = service === 'steam' 
+          ? 'width=800,height=600,scrollbars=yes,resizable=yes,menubar=no,toolbar=no,status=no'
+          : 'width=600,height=700,scrollbars=yes,resizable=yes,menubar=no,toolbar=no,status=no';
+
+        const popup = window.open(authUrl, `${service}_oauth`, popupFeatures);
 
         if (!popup) {
           return reject(new Error('Bloqueador de popup ativo. Por favor, permita popups para este site.'));
         }
 
         const handleMessage = (event: MessageEvent) => {
-          if (event.origin !== window.location.origin) return;
+          console.log(`Received message for ${service}:`, event.data);
+          
+          // Be more permissive with origin checking for development
+          if (event.origin !== window.location.origin && !event.origin.includes('replit.app')) {
+            console.log('Ignoring message from origin:', event.origin);
+            return;
+          }
 
           // Handle both direct service match and google services
           const isServiceMatch = event.data.service === service || 
@@ -80,10 +93,12 @@ export function useConnections() {
             (service === 'youtube' && event.data.service === 'google');
 
           if (event.data.success && isServiceMatch) {
+            console.log(`${service} authentication successful`);
             popup.close();
             window.removeEventListener('message', handleMessage);
             resolve(event.data);
-          } else if (event.data.error && isServiceMatch) {
+          } else if (event.data.error && (isServiceMatch || !event.data.service)) {
+            console.error(`${service} authentication error:`, event.data.error);
             popup.close();
             window.removeEventListener('message', handleMessage);
             reject(new Error(event.data.error));
@@ -97,9 +112,20 @@ export function useConnections() {
           if (popup.closed) {
             clearInterval(checkClosed);
             window.removeEventListener('message', handleMessage);
-            reject(new Error('Conexão foi cancelada'));
+            console.log(`${service} popup was closed manually`);
+            reject(new Error('Conexão foi cancelada pelo usuário'));
           }
         }, 1000);
+
+        // Timeout after 5 minutes
+        setTimeout(() => {
+          if (!popup.closed) {
+            popup.close();
+            clearInterval(checkClosed);
+            window.removeEventListener('message', handleMessage);
+            reject(new Error('Timeout na autenticação. Tente novamente.'));
+          }
+        }, 300000);
       });
     },
     onSuccess: (data: any) => {

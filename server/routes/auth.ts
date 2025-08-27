@@ -241,21 +241,64 @@ export function registerAuthRoutes(app: Express) {
   // Spotify OAuth  
   app.get("/api/auth/spotify", (req, res) => {
     const scope = 'user-read-private user-read-email user-read-recently-played user-top-read';
-    const redirectUri = 'https://life-flow-nlabz.replit.app/api/auth/spotify/callback';
-    const authUrl = `https://accounts.spotify.com/authorize?response_type=code&client_id=${process.env.SPOTIFY_CLIENT_ID}&scope=${encodeURIComponent(scope)}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+    const redirectUri = `${getBaseUrl()}/api/auth/spotify/callback`;
+    const state = `spotify:${Date.now()}`;
+    
+    console.log('Spotify OAuth initiated with redirect URI:', redirectUri);
+    
+    const authUrl = `https://accounts.spotify.com/authorize?response_type=code&client_id=${process.env.SPOTIFY_CLIENT_ID}&scope=${encodeURIComponent(scope)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&show_dialog=true`;
 
     res.redirect(authUrl);
   });
 
   app.get("/api/auth/spotify/callback", async (req, res) => {
-    const { code } = req.query;
+    const { code, error, state } = req.query;
+
+    console.log('Spotify callback received:', { code: !!code, error, state });
+
+    if (error) {
+      console.error('Spotify OAuth error:', error);
+      return res.send(`
+        <script>
+          console.log('Spotify OAuth error: ${error}');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                error: 'Acesso negado pelo Spotify', 
+                service: 'spotify' 
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send error message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
+        </script>
+      `);
+    }
 
     if (!code) {
-      return res.status(400).json({ error: "Authorization code not provided" });
+      console.error('No authorization code received');
+      return res.send(`
+        <script>
+          console.log('No authorization code received');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                error: 'Código de autorização não recebido', 
+                service: 'spotify' 
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send error message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
+        </script>
+      `);
     }
 
     try {
-      const redirectUri = 'https://life-flow-nlabz.replit.app/api/auth/spotify/callback';
+      const redirectUri = `${getBaseUrl()}/api/auth/spotify/callback`;
+      console.log('Using redirect URI for token exchange:', redirectUri);
 
       const tokenResponse = await fetch('https://accounts.spotify.com/api/token', {
         method: 'POST',
@@ -271,15 +314,16 @@ export function registerAuthRoutes(app: Express) {
       });
 
       const tokenData = await tokenResponse.json();
+      console.log('Spotify token response status:', tokenResponse.status);
 
       if (!tokenResponse.ok) {
-        throw new Error(`Token exchange failed: ${tokenData.error_description}`);
+        console.error('Spotify token exchange failed:', tokenData);
+        throw new Error(`Token exchange failed: ${tokenData.error_description || tokenData.error}`);
       }
 
       // Get authenticated user or create demo user
       let userId = "demo-user-id";
       try {
-        // Try to get or create a demo user for testing
         let user = await storage.getUserByEmail("demo@lifeflow.com");
         if (!user) {
           user = await storage.createUser({
@@ -294,23 +338,44 @@ export function registerAuthRoutes(app: Express) {
           spotifyAccessToken: tokenData.access_token,
           spotifyRefreshToken: tokenData.refresh_token
         });
-        console.log(`Spotify tokens saved for user: ${userId}`);
+        console.log(`Spotify tokens saved successfully for user: ${userId}`);
       } catch (error) {
         console.error('Error saving Spotify tokens:', error);
       }
 
       res.send(`
         <script>
-          window.opener?.postMessage({ success: true, service: 'spotify' }, '*');
-          window.close();
+          console.log('Spotify authentication successful');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                success: true, 
+                service: 'spotify',
+                message: 'Spotify conectado com sucesso!'
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send success message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     } catch (error) {
       console.error('Spotify OAuth error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Authentication failed' }, '*');
-          window.close();
+          console.log('Spotify OAuth error:', '${error.message}');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                error: 'Falha na autenticação com Spotify: ${error.message}', 
+                service: 'spotify' 
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send error message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
@@ -319,36 +384,62 @@ export function registerAuthRoutes(app: Express) {
   // Strava OAuth
   app.get("/api/auth/strava", (req, res) => {
     const scope = 'read,activity:read_all';
-    const redirectUri = 'https://life-flow-nlabz.replit.app/api/auth/strava/callback';
-    const authUrl = `https://www.strava.com/oauth/authorize?client_id=${process.env.STRAVA_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&approval_prompt=force&scope=${scope}`;
+    const redirectUri = `${getBaseUrl()}/api/auth/strava/callback`;
+    const state = `strava:${Date.now()}`;
+    
+    console.log('Strava OAuth initiated with redirect URI:', redirectUri);
+    
+    const authUrl = `https://www.strava.com/oauth/authorize?client_id=${process.env.STRAVA_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&approval_prompt=force&scope=${scope}&state=${state}`;
 
     res.redirect(authUrl);
   });
 
   app.get("/api/auth/strava/callback", async (req, res) => {
-    const { code, error } = req.query;
+    const { code, error, state } = req.query;
+
+    console.log('Strava callback received:', { code: !!code, error, state });
 
     if (error) {
       console.error('Strava OAuth error:', error);
       return res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Acesso negado pelo Strava' }, '*');
-          window.close();
+          console.log('Strava OAuth error: ${error}');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                error: 'Acesso negado pelo Strava', 
+                service: 'strava' 
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send error message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
 
     if (!code) {
+      console.error('No authorization code received from Strava');
       return res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Código de autorização não recebido do Strava' }, '*');
-          window.close();
+          console.log('No authorization code received from Strava');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                error: 'Código de autorização não recebido do Strava', 
+                service: 'strava' 
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send error message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
 
     try {
-      const config = OAUTH_CONFIGS.strava;
       console.log('Strava OAuth callback - Exchanging code for tokens');
 
       const tokenResponse = await fetch('https://www.strava.com/oauth/token', {
@@ -357,8 +448,8 @@ export function registerAuthRoutes(app: Express) {
           'Content-Type': 'application/x-www-form-urlencoded'
         },
         body: new URLSearchParams({
-          client_id: config.clientId,
-          client_secret: config.clientSecret,
+          client_id: process.env.STRAVA_CLIENT_ID!,
+          client_secret: process.env.STRAVA_CLIENT_SECRET!,
           code: code as string,
           grant_type: 'authorization_code'
         })
@@ -375,7 +466,6 @@ export function registerAuthRoutes(app: Express) {
       // Get authenticated user or create demo user
       let userId = "demo-user-id";
       try {
-        // Try to get or create a demo user for testing
         let user = await storage.getUserByEmail("demo@lifeflow.com");
         if (!user) {
           user = await storage.createUser({
@@ -394,18 +484,41 @@ export function registerAuthRoutes(app: Express) {
         stravaRefreshToken: tokenData.refresh_token
       });
 
+      console.log(`Strava tokens saved successfully for user: ${userId}`);
+
       res.send(`
         <script>
-          window.opener?.postMessage({ success: true, service: 'strava' }, '*');
-          window.close();
+          console.log('Strava authentication successful');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                success: true, 
+                service: 'strava',
+                message: 'Strava conectado com sucesso!'
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send success message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     } catch (error) {
       console.error('Strava OAuth error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Falha na autenticação com Strava' }, '*');
-          window.close();
+          console.log('Strava OAuth error:', '${error.message}');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                error: 'Falha na autenticação com Strava: ${error.message}', 
+                service: 'strava' 
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send error message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }
@@ -413,8 +526,10 @@ export function registerAuthRoutes(app: Express) {
 
   // Steam OpenID
   app.get("/api/auth/steam", (req, res) => {
-    const returnTo = `${getBaseUrl()}/api/auth/steam/callback`;
+    const returnTo = `${getBaseUrl()}/api/auth/steam/callback?state=steam:${Date.now()}`;
     const realm = getBaseUrl();
+
+    console.log('Steam OpenID initiated with return URL:', returnTo);
 
     const params = new URLSearchParams({
       'openid.ns': 'http://specs.openid.net/auth/2.0',
@@ -432,13 +547,31 @@ export function registerAuthRoutes(app: Express) {
   app.get("/api/auth/steam/callback", async (req, res) => {
     try {
       const query = req.query;
+      const state = query.state as string;
+
+      console.log('Steam callback received:', { 
+        mode: query['openid.mode'], 
+        identity: query['openid.identity'], 
+        state 
+      });
 
       // Verificar se a resposta é válida
       if (query['openid.mode'] !== 'id_res') {
+        console.error('Invalid Steam OpenID mode:', query['openid.mode']);
         return res.send(`
           <script>
-            window.opener?.postMessage({ error: 'Autenticação Steam cancelada' }, '*');
-            window.close();
+            console.log('Steam authentication cancelled');
+            if (window.opener) {
+              try {
+                window.opener.postMessage({ 
+                  error: 'Autenticação Steam cancelada', 
+                  service: 'steam' 
+                }, window.location.origin);
+              } catch(e) {
+                console.error('Failed to send error message:', e);
+              }
+            }
+            setTimeout(() => window.close(), 1000);
           </script>
         `);
       }
@@ -446,12 +579,13 @@ export function registerAuthRoutes(app: Express) {
       // Verificar a assinatura com Steam
       const verifyParams = new URLSearchParams();
       for (const [key, value] of Object.entries(query)) {
-        if (key !== 'openid.mode') {
+        if (key !== 'openid.mode' && key !== 'state') {
           verifyParams.append(key, value as string);
         }
       }
       verifyParams.append('openid.mode', 'check_authentication');
 
+      console.log('Verifying Steam authentication...');
       const verifyResponse = await fetch('https://steamcommunity.com/openid/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -459,20 +593,23 @@ export function registerAuthRoutes(app: Express) {
       });
 
       const verifyText = await verifyResponse.text();
+      console.log('Steam verification response:', verifyText);
 
       if (!verifyText.includes('is_valid:true')) {
         throw new Error('Steam authentication verification failed');
       }
 
       // Extrair Steam ID da resposta
-      const claimedId = query['openid.claimed_id'] as string;
-      const steamIdMatch = claimedId.match(/\/id\/(\d+)$/);
+      const claimedId = query['openid.claimed_id'] as string || query['openid.identity'] as string;
+      const steamIdMatch = claimedId.match(/\/id\/(\d+)/);
 
       if (!steamIdMatch) {
+        console.error('Could not extract Steam ID from:', claimedId);
         throw new Error('Could not extract Steam ID');
       }
 
       const steamId = steamIdMatch[1];
+      console.log('Extracted Steam ID:', steamId);
 
       // Buscar informações do usuário Steam
       let steamProfile = null;
@@ -483,6 +620,7 @@ export function registerAuthRoutes(app: Express) {
           );
           const profileData = await profileResponse.json();
           steamProfile = profileData.response?.players?.[0];
+          console.log('Steam profile fetched:', steamProfile?.personaname);
         } catch (error) {
           console.log('Could not fetch Steam profile data:', error);
         }
@@ -491,7 +629,6 @@ export function registerAuthRoutes(app: Express) {
       // Get authenticated user or create demo user
       let userId = "demo-user-id";
       try {
-        // Try to get or create a demo user for testing
         let user = await storage.getUserByEmail("demo@lifeflow.com");
         if (!user) {
           user = await storage.createUser({
@@ -510,18 +647,41 @@ export function registerAuthRoutes(app: Express) {
         steamProfile: steamProfile ? JSON.stringify(steamProfile) : undefined
       });
 
+      console.log(`Steam authentication successful for user: ${userId}`);
+
       res.send(`
         <script>
-          window.opener?.postMessage({ success: true, service: 'steam' }, '*');
-          window.close();
+          console.log('Steam authentication successful');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                success: true, 
+                service: 'steam',
+                message: 'Steam conectado com sucesso!'
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send success message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     } catch (error) {
       console.error('Steam OpenID error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Falha na autenticação com Steam' }, '*');
-          window.close();
+          console.log('Steam OpenID error:', '${error.message}');
+          if (window.opener) {
+            try {
+              window.opener.postMessage({ 
+                error: 'Falha na autenticação com Steam: ${error.message}', 
+                service: 'steam' 
+              }, window.location.origin);
+            } catch(e) {
+              console.error('Failed to send error message:', e);
+            }
+          }
+          setTimeout(() => window.close(), 1000);
         </script>
       `);
     }

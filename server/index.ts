@@ -100,6 +100,14 @@ function validateOAuthEnvVars() {
     console.warn('Integrations for these services will not work properly.');
   } else {
     console.log('✅ OAuth environment variables configured');
+    
+    // Debug log configured services
+    console.log('📱 Configured services:');
+    if (process.env.SPOTIFY_CLIENT_ID) console.log('  - Spotify OAuth');
+    if (process.env.STRAVA_CLIENT_ID) console.log('  - Strava OAuth');
+    if (process.env.STEAM_API_KEY) console.log('  - Steam API');
+    if (process.env.GOOGLE_CLIENT_ID) console.log('  - Google OAuth');
+    if (process.env.INSTAGRAM_CLIENT_ID) console.log('  - Instagram OAuth');
   }
 }
 
