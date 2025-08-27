@@ -82,6 +82,29 @@ if (isProduction) {
   setupVite(app, server);
 }
 
+// Validate OAuth environment variables
+function validateOAuthEnvVars() {
+  const required = {
+    'SPOTIFY_CLIENT_ID': process.env.SPOTIFY_CLIENT_ID,
+    'SPOTIFY_CLIENT_SECRET': process.env.SPOTIFY_CLIENT_SECRET,
+    'STRAVA_CLIENT_ID': process.env.STRAVA_CLIENT_ID,
+    'STRAVA_CLIENT_SECRET': process.env.STRAVA_CLIENT_SECRET,
+  };
+
+  const missing = Object.entries(required)
+    .filter(([key, value]) => !value)
+    .map(([key]) => key);
+
+  if (missing.length > 0) {
+    console.warn('⚠️  Missing OAuth environment variables:', missing.join(', '));
+    console.warn('Integrations for these services will not work properly.');
+  } else {
+    console.log('✅ OAuth environment variables configured');
+  }
+}
+
+validateOAuthEnvVars();
+
 (async () => {
   const port = parseInt(process.env.PORT || '5000', 10);
   server.listen({

@@ -720,9 +720,9 @@ export function registerAuthRoutes(app: Express) {
 
   app.get("/api/integrations/connect/spotify", requireAuth, (req: AuthenticatedRequest, res) => {
     const state = `${req.user!.id}:spotify:${Date.now()}`;
-    const scope = 'user-read-private user-read-email user-read-recently-played user-top-read playlist-read-private';
+    const scope = 'user-read-recently-played user-top-read user-read-email user-read-private';
     const redirectUri = `${getBaseUrl()}/api/integrations/connect/spotify/callback`;
-    const authUrl = `https://accounts.spotify.com/authorize?response_type=code&client_id=${process.env.SPOTIFY_CLIENT_ID}&scope=${encodeURIComponent(scope)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
+    const authUrl = `https://accounts.spotify.com/authorize?client_id=${process.env.SPOTIFY_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}&state=${state}&show_dialog=true`;
 
     res.redirect(authUrl);
   });
@@ -730,7 +730,10 @@ export function registerAuthRoutes(app: Express) {
   app.get("/api/integrations/connect/spotify/callback", async (req, res) => {
     const { code, state, error } = req.query;
 
+    console.log('Spotify callback received:', { code: !!code, state, error });
+
     if (error) {
+      console.error('Spotify OAuth error:', error);
       return res.send(`
         <script>
           window.opener?.postMessage({ error: 'Acesso negado pelo Spotify', service: 'spotify' }, '*');
@@ -750,24 +753,30 @@ export function registerAuthRoutes(app: Express) {
 
     try {
       const [userId] = (state as string).split(':');
+      console.log('Processing Spotify callback for user:', userId);
+
+      const redirectUri = `${getBaseUrl()}/api/integrations/connect/spotify/callback`;
+      console.log('Using redirect URI:', redirectUri);
 
       const tokenResponse = await fetch('https://accounts.spotify.com/api/token', {
         method: 'POST',
-        headers: {
+        headers: { 
           'Content-Type': 'application/x-www-form-urlencoded',
           'Authorization': `Basic ${Buffer.from(`${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`).toString('base64')}`
         },
         body: new URLSearchParams({
           grant_type: 'authorization_code',
           code: code as string,
-          redirect_uri: `${getBaseUrl()}/api/integrations/connect/spotify/callback`
+          redirect_uri: redirectUri,
         })
       });
 
       const tokenData = await tokenResponse.json();
+      console.log('Spotify token response status:', tokenResponse.status);
 
       if (!tokenResponse.ok) {
-        throw new Error(`Token exchange failed: ${tokenData.error_description}`);
+        console.error('Spotify token error:', tokenData);
+        throw new Error(`Token exchange failed: ${tokenData.error_description || tokenData.error}`);
       }
 
       await storage.updateUserTokens(userId, {
@@ -775,7 +784,7 @@ export function registerAuthRoutes(app: Express) {
         spotifyRefreshToken: tokenData.refresh_token
       });
 
-      console.log(`Spotify integration connected for user: ${userId}`);
+      console.log(`Spotify integration connected successfully for user: ${userId}`);
 
       res.send(`
         <script>
@@ -787,7 +796,7 @@ export function registerAuthRoutes(app: Express) {
       console.error('Spotify integration error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Falha na conexão com Spotify', service: 'spotify' }, '*');
+          window.opener?.postMessage({ error: 'Falha na conexão com Spotify: ${error.message}', service: 'spotify' }, '*');
           window.close();
         </script>
       `);
@@ -887,72 +896,59 @@ export function registerAuthRoutes(app: Express) {
 
   app.get("/api/integrations/connect/steam/callback", async (req, res) => {
     try {
-      const { state } = req.query;
-      const query = req.query;
+      console.log('Steam callback received:', req.query);
 
-      if (query['openid.mode'] !== 'id_res') {
-        return res.send(`
-          <script>
-            window.opener?.postMessage({ error: 'Autenticação Steam cancelada', service: 'steam' }, '*');
-            window.close();
-          </script>
-        `);
+      const { 
+        'openid.mode': mode,
+        'openid.identity': identity,
+        'openid.claimed_id': claimedId,
+        state
+      } = req.query;
+
+      if (mode !== 'id_res') {
+        console.error('Invalid OpenID mode:', mode);
+        throw new Error('Invalid OpenID response');
       }
 
-      // Extract user ID from state
-      const [userId] = (state as string).split(':');
-
-      // Verify signature with Steam
-      const verifyParams = new URLSearchParams();
-      for (const [key, value] of Object.entries(query)) {
-        if (key !== 'openid.mode' && key !== 'state') {
-          verifyParams.append(key, value as string);
-        }
-      }
-      verifyParams.append('openid.mode', 'check_authentication');
-
-      const verifyResponse = await fetch('https://steamcommunity.com/openid/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: verifyParams.toString()
-      });
-
-      const verifyText = await verifyResponse.text();
-
-      if (!verifyText.includes('is_valid:true')) {
-        throw new Error('Steam authentication verification failed');
+      if (!identity && !claimedId) {
+        console.error('Missing identity:', { identity, claimedId });
+        throw new Error('Missing Steam identity');
       }
 
-      // Extract Steam ID
-      const claimedId = query['openid.claimed_id'] as string;
-      const steamIdMatch = claimedId.match(/\/id\/(\d+)$/);
+      // Extract Steam ID from identity URL
+      const identityUrl = (identity || claimedId) as string;
+      const steamIdMatch = identityUrl.match(/\/id\/(\d+)/);
 
       if (!steamIdMatch) {
-        throw new Error('Could not extract Steam ID');
+        console.error('Could not extract Steam ID from:', identityUrl);
+        throw new Error('Invalid Steam identity format');
       }
 
       const steamId = steamIdMatch[1];
+      const [userId] = ((state as string) || 'unknown:steam:0').split(':');
 
-      // Fetch Steam profile if API key is available
-      let steamProfile = null;
+      console.log('Extracted Steam ID:', steamId, 'for user:', userId);
+
+      // Fetch basic Steam profile data if API key is available
+      let profileData = null;
       if (process.env.STEAM_API_KEY) {
         try {
           const profileResponse = await fetch(
             `http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${process.env.STEAM_API_KEY}&steamids=${steamId}`
           );
-          const profileData = await profileResponse.json();
-          steamProfile = profileData.response?.players?.[0];
-        } catch (error) {
-          console.log('Could not fetch Steam profile data:', error);
+          const profileJson = await profileResponse.json();
+          profileData = profileJson.response?.players?.[0];
+        } catch (profileError) {
+          console.log('Could not fetch Steam profile:', profileError);
         }
       }
 
       await storage.updateUserTokens(userId, {
         steamId: steamId,
-        steamProfile: steamProfile ? JSON.stringify(steamProfile) : undefined
+        steamProfile: profileData ? JSON.stringify(profileData) : null
       });
 
-      console.log(`Steam integration connected for user: ${userId}`);
+      console.log(`Steam integration connected successfully for user: ${userId}`);
 
       res.send(`
         <script>
@@ -964,7 +960,7 @@ export function registerAuthRoutes(app: Express) {
       console.error('Steam integration error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Falha na conexão com Steam', service: 'steam' }, '*');
+          window.opener?.postMessage({ error: 'Falha na conexão com Steam: ${error.message}', service: 'steam' }, '*');
           window.close();
         </script>
       `);
