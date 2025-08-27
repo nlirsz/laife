@@ -5,7 +5,7 @@ import { registerIntegrationRoutes } from "./routes/integrations";
 import { setupVite, serveStatic, log } from "./vite";
 import session from 'express-session';
 import passport from './auth/passport-config';
-import * as storage from './storage'; // Assuming storage module is available
+import { storage } from './storage';
 
 const app = express();
 

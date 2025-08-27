@@ -13,7 +13,7 @@ import {
   insertUserSchema
 } from "@shared/schema";
 import { registerInsightRoutes } from "./routes/insights";
-import { registerIntegrationRoutes } from "./routes/integrations";
+import { registerIntegrationRoutes, getIntegrations, connectIntegration } from "./routes/integrations";
 import { registerAuthRoutes } from "./routes/auth";
 import { handleDataDeletionCallback, getDataDeletionStatus } from "./routes/data-deletion";
 import bcrypt from "bcryptjs";

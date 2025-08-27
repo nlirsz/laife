@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { ApiIntegrationService } from "../config/api-integrations";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth";
+import { storage } from "../storage";
 
 function getUserCredentials(user: any) {
   const safeUser = user || {};
@@ -216,4 +217,94 @@ export function registerIntegrationRoutes(app: Express) {
       res.status(500).json({ error: "Failed to fetch dashboard data" });
     }
   });
+}
+
+// Function to get available integrations and their status
+export async function getIntegrations(req: any, res: any) {
+  try {
+    const user = req.user;
+    const integrations = {
+      google: {
+        name: "Google",
+        services: ["Calendar", "Fitness", "YouTube", "Tasks"],
+        connected: !!(user?.googleAccessToken && user?.googleRefreshToken),
+        icon: "google",
+        description: "Connect to access your Google services data"
+      },
+      spotify: {
+        name: "Spotify",
+        services: ["Recently Played", "Top Artists", "Profile"],
+        connected: !!(user?.spotifyAccessToken && user?.spotifyRefreshToken),
+        icon: "spotify", 
+        description: "Connect to see your music listening patterns"
+      },
+      steam: {
+        name: "Steam",
+        services: ["Profile", "Recent Games", "Achievements"],
+        connected: !!(user?.steamId),
+        icon: "steam",
+        description: "Connect to track your gaming activity"
+      },
+      strava: {
+        name: "Strava", 
+        services: ["Activities", "Athlete Data", "Statistics"],
+        connected: !!(user?.stravaAccessToken && user?.stravaRefreshToken),
+        icon: "strava",
+        description: "Connect to monitor your fitness activities"
+      }
+    };
+
+    res.json(integrations);
+  } catch (error) {
+    console.error('Get integrations error:', error);
+    res.status(500).json({ error: "Failed to get integrations" });
+  }
+}
+
+// Function to handle integration connection
+export async function connectIntegration(req: any, res: any) {
+  try {
+    const { type, tokens } = req.body;
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({ error: "User not authenticated" });
+    }
+
+    if (!type || !tokens) {
+      return res.status(400).json({ error: "Integration type and tokens are required" });
+    }
+
+    // Update user tokens based on integration type
+    const tokenUpdates: any = {};
+    
+    switch (type) {
+      case 'google':
+        tokenUpdates.googleAccessToken = tokens.accessToken;
+        tokenUpdates.googleRefreshToken = tokens.refreshToken;
+        break;
+      case 'spotify':
+        tokenUpdates.spotifyAccessToken = tokens.accessToken;
+        tokenUpdates.spotifyRefreshToken = tokens.refreshToken;
+        break;
+      case 'steam':
+        tokenUpdates.steamId = tokens.steamId;
+        tokenUpdates.steamApiKey = tokens.apiKey;
+        break;
+      case 'strava':
+        tokenUpdates.stravaAccessToken = tokens.accessToken;
+        tokenUpdates.stravaRefreshToken = tokens.refreshToken;
+        break;
+      default:
+        return res.status(400).json({ error: "Unsupported integration type" });
+    }
+
+    // Update user tokens in storage
+    await storage.updateUserTokens(userId, tokenUpdates);
+
+    res.json({ success: true, message: `${type} integration connected successfully` });
+  } catch (error) {
+    console.error('Connect integration error:', error);
+    res.status(500).json({ error: "Failed to connect integration" });
+  }
 }
