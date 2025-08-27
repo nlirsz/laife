@@ -15,6 +15,7 @@ import {
 import { registerInsightRoutes } from "./routes/insights";
 import { registerIntegrationRoutes, getIntegrations, connectIntegration } from "./routes/integrations";
 import { registerAuthRoutes } from "./routes/auth";
+import { requireAuth } from "./middleware/auth";
 import { handleDataDeletionCallback, getDataDeletionStatus } from "./routes/data-deletion";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -421,8 +422,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Integration routes
-  app.get("/api/integrations", getIntegrations);
-  app.post("/api/integrations/connect", connectIntegration);
+  app.get("/api/integrations", requireAuth, getIntegrations);
+  app.post("/api/integrations/connect", requireAuth, connectIntegration);
 
   // Data deletion callback (required for Facebook integration)
   app.post("/data-deletion-callback", handleDataDeletionCallback);
