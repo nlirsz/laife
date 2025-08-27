@@ -26,6 +26,10 @@ export interface ApiCredentials {
     accessToken?: string;
     refreshToken?: string;
   };
+  instagram?: {
+    accessToken?: string;
+    userId?: string;
+  };
 }
 
 export class ApiIntegrationService {
@@ -276,6 +280,35 @@ export class ApiIntegrationService {
       return await response.json();
     } catch (error) {
       console.error('Strava API error:', error);
+      return null;
+    }
+  }
+
+  // Instagram API
+  async getInstagramProfile() {
+    if (!this.credentials.instagram?.accessToken) {
+      throw new Error('Instagram access token not configured');
+    }
+
+    try {
+      const response = await fetch(`https://graph.instagram.com/me?fields=id,username,account_type,media_count&access_token=${this.credentials.instagram.accessToken}`);
+      return await response.json();
+    } catch (error) {
+      console.error('Instagram API error:', error);
+      return null;
+    }
+  }
+
+  async getInstagramMedia() {
+    if (!this.credentials.instagram?.accessToken) {
+      throw new Error('Instagram access token not configured');
+    }
+
+    try {
+      const response = await fetch(`https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,timestamp&access_token=${this.credentials.instagram.accessToken}`);
+      return await response.json();
+    } catch (error) {
+      console.error('Instagram API error:', error);
       return null;
     }
   }

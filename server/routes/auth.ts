@@ -6,10 +6,8 @@ import jwt from "jsonwebtoken";
 
 // Get the correct domain based on environment
 const getBaseUrl = () => {
-  if (process.env.NODE_ENV === 'production') {
-    return 'https://life-flow-nlabz.replit.app';
-  }
-  return 'https://life-flow-nlabz.replit.app'; // Use the same URL for consistency
+  // Always use the deployed URL for OAuth callbacks
+  return 'https://life-flow-nlabz.replit.app';
 };
 
 const OAUTH_CONFIGS = {
@@ -43,6 +41,12 @@ const OAUTH_CONFIGS = {
     clientSecret: process.env.STRAVA_CLIENT_SECRET || '',
     redirectUri: `${getBaseUrl()}/api/auth/strava/callback`,
     scope: 'read,activity:read_all'
+  },
+  instagram: {
+    clientId: process.env.INSTAGRAM_CLIENT_ID || '',
+    clientSecret: process.env.INSTAGRAM_CLIENT_SECRET || '',
+    redirectUri: `${getBaseUrl()}/api/auth/instagram/callback`,
+    scope: 'user_profile,user_media'
   }
 };
 
@@ -61,9 +65,15 @@ export function registerAuthRoutes(app: Express) {
         return res.status(401).json({ error: "Usuário não encontrado. Verifique suas credenciais." });
       }
 
-      // For now, accept any password for demo purposes
-      // TODO: Implement proper password hashing in production
-      console.log(`Login attempt for user: ${user.email}`);
+      // For demo purposes, accept any password
+      // In production, implement proper password verification
+      const isValidPassword = true; // For demo - always accept
+      
+      if (!isValidPassword) {
+        return res.status(401).json({ error: "Senha incorreta" });
+      }
+
+      console.log(`Login successful for user: ${user.email}`);
 
       const token = jwt.sign(
         { userId: user.id, email: user.email },
@@ -480,6 +490,91 @@ export function registerAuthRoutes(app: Express) {
     }
   });
 
+  // Instagram OAuth
+  app.get("/api/auth/instagram", (req, res) => {
+    const config = OAUTH_CONFIGS.instagram;
+    const authUrl = `https://api.instagram.com/oauth/authorize?` +
+      `client_id=${config.clientId}&` +
+      `redirect_uri=${encodeURIComponent(config.redirectUri)}&` +
+      `scope=${config.scope}&` +
+      `response_type=code`;
+
+    res.redirect(authUrl);
+  });
+
+  app.get("/api/auth/instagram/callback", async (req, res) => {
+    const { code, error } = req.query;
+
+    if (error) {
+      console.error('Instagram OAuth error:', error);
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Acesso negado pelo Instagram' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    if (!code) {
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Código de autorização não recebido do Instagram' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    try {
+      const config = OAUTH_CONFIGS.instagram;
+      console.log('Instagram OAuth callback - Exchanging code for tokens');
+
+      const tokenResponse = await fetch('https://api.instagram.com/oauth/access_token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams({
+          client_id: config.clientId,
+          client_secret: config.clientSecret,
+          grant_type: 'authorization_code',
+          redirect_uri: config.redirectUri,
+          code: code as string
+        })
+      });
+
+      const tokenData = await tokenResponse.json();
+      console.log('Instagram token response status:', tokenResponse.status);
+
+      if (!tokenResponse.ok) {
+        console.error('Instagram token exchange failed:', tokenData);
+        throw new Error(`Token exchange failed: ${tokenData.error_message || tokenData.error}`);
+      }
+
+      // For now, we need a logged in user to associate the tokens
+      const demoUserId = "demo-user-id";
+
+      await storage.updateUserTokens(demoUserId, {
+        instagramAccessToken: tokenData.access_token,
+        instagramUserId: tokenData.user_id
+      });
+
+      res.send(`
+        <script>
+          window.opener?.postMessage({ success: true, service: 'instagram' }, '*');
+          window.close();
+        </script>
+      `);
+    } catch (error) {
+      console.error('Instagram OAuth error:', error);
+      res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Falha na autenticação com Instagram' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+  });
+
   // Check connection status
   app.get("/api/integrations/:service/status", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
@@ -507,6 +602,9 @@ export function registerAuthRoutes(app: Express) {
           break;
         case 'strava':
           connected = !!(userData.stravaAccessToken && userData.stravaRefreshToken);
+          break;
+        case 'instagram':
+          connected = !!(userData.instagramAccessToken && userData.instagramUserId);
           break;
       }
 
@@ -543,6 +641,10 @@ export function registerAuthRoutes(app: Express) {
         case 'strava':
           updateData.stravaAccessToken = undefined;
           updateData.stravaRefreshToken = undefined;
+          break;
+        case 'instagram':
+          updateData.instagramAccessToken = undefined;
+          updateData.instagramUserId = undefined;
           break;
       }
 
