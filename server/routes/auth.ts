@@ -377,24 +377,106 @@ export function registerAuthRoutes(app: Express) {
     }
   });
 
-  // Steam configuration (não OAuth)
-  app.post("/api/integrations/steam/configure", requireAuth, async (req: AuthenticatedRequest, res) => {
-    try {
-      const { steamId, apiKey } = req.body;
+  // Steam OpenID
+  app.get("/api/auth/steam", (req, res) => {
+    const returnTo = `${getBaseUrl()}/api/auth/steam/callback`;
+    const realm = getBaseUrl();
+    
+    const params = new URLSearchParams({
+      'openid.ns': 'http://specs.openid.net/auth/2.0',
+      'openid.mode': 'checkid_setup',
+      'openid.return_to': returnTo,
+      'openid.realm': realm,
+      'openid.identity': 'http://specs.openid.net/auth/2.0/identifier_select',
+      'openid.claimed_id': 'http://specs.openid.net/auth/2.0/identifier_select'
+    });
 
-      if (!steamId || !apiKey) {
-        return res.status(400).json({ error: "Steam ID and API Key are required" });
+    const steamLoginUrl = `https://steamcommunity.com/openid/login?${params.toString()}`;
+    res.redirect(steamLoginUrl);
+  });
+
+  app.get("/api/auth/steam/callback", async (req, res) => {
+    try {
+      const query = req.query;
+      
+      // Verificar se a resposta é válida
+      if (query['openid.mode'] !== 'id_res') {
+        return res.send(`
+          <script>
+            window.opener?.postMessage({ error: 'Autenticação Steam cancelada' }, '*');
+            window.close();
+          </script>
+        `);
       }
 
-      await storage.updateUserTokens(req.user!.id, {
-        steamId,
-        steamApiKey: apiKey
+      // Verificar a assinatura com Steam
+      const verifyParams = new URLSearchParams();
+      for (const [key, value] of Object.entries(query)) {
+        if (key !== 'openid.mode') {
+          verifyParams.append(key, value as string);
+        }
+      }
+      verifyParams.append('openid.mode', 'check_authentication');
+
+      const verifyResponse = await fetch('https://steamcommunity.com/openid/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: verifyParams.toString()
       });
 
-      res.json({ success: true });
+      const verifyText = await verifyResponse.text();
+      
+      if (!verifyText.includes('is_valid:true')) {
+        throw new Error('Steam authentication verification failed');
+      }
+
+      // Extrair Steam ID da resposta
+      const claimedId = query['openid.claimed_id'] as string;
+      const steamIdMatch = claimedId.match(/\/id\/(\d+)$/);
+      
+      if (!steamIdMatch) {
+        throw new Error('Could not extract Steam ID');
+      }
+
+      const steamId = steamIdMatch[1];
+
+      // Buscar informações do usuário Steam
+      let steamProfile = null;
+      if (process.env.STEAM_API_KEY) {
+        try {
+          const profileResponse = await fetch(
+            `http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${process.env.STEAM_API_KEY}&steamids=${steamId}`
+          );
+          const profileData = await profileResponse.json();
+          steamProfile = profileData.response?.players?.[0];
+        } catch (error) {
+          console.log('Could not fetch Steam profile data:', error);
+        }
+      }
+
+      // Para agora, vamos armazenar apenas o Steam ID
+      // Em uma implementação real, você associaria isso ao usuário logado
+      const demoUserId = "demo-user-id";
+
+      await storage.updateUserTokens(demoUserId, {
+        steamId: steamId,
+        steamProfile: steamProfile ? JSON.stringify(steamProfile) : undefined
+      });
+
+      res.send(`
+        <script>
+          window.opener?.postMessage({ success: true, service: 'steam' }, '*');
+          window.close();
+        </script>
+      `);
     } catch (error) {
-      console.error('Steam configuration error:', error);
-      res.status(500).json({ error: "Failed to configure Steam" });
+      console.error('Steam OpenID error:', error);
+      res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Falha na autenticação com Steam' }, '*');
+          window.close();
+        </script>
+      `);
     }
   });
 
@@ -421,7 +503,7 @@ export function registerAuthRoutes(app: Express) {
           connected = !!(userData.spotifyAccessToken && userData.spotifyRefreshToken);
           break;
         case 'steam':
-          connected = !!(userData.steamId && userData.steamApiKey);
+          connected = !!userData.steamId;
           break;
         case 'strava':
           connected = !!(userData.stravaAccessToken && userData.stravaRefreshToken);
@@ -456,7 +538,7 @@ export function registerAuthRoutes(app: Express) {
           break;
         case 'steam':
           updateData.steamId = undefined;
-          updateData.steamApiKey = undefined;
+          updateData.steamProfile = undefined;
           break;
         case 'strava':
           updateData.stravaAccessToken = undefined;

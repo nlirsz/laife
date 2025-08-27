@@ -58,42 +58,7 @@ export function useConnections() {
   const handleConnect = async (connection: Connection) => {
     updateConnectionStatus(connection.id, 'loading', false);
 
-    if (connection.requiresKey) {
-      // Handle Steam API key configuration
-      if (connection.id === 'steam') {
-        const steamId = prompt('Digite seu Steam ID:');
-        const apiKey = prompt('Digite sua Steam API Key:');
-        
-        if (steamId && apiKey) {
-          try {
-            const response = await fetch('/api/integrations/steam/configure', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ steamId, apiKey })
-            });
-            
-            if (response.ok) {
-              updateConnectionStatus(connection.id, 'active', true);
-              toast({
-                title: "Steam conectado!",
-                description: "Sua conta Steam foi conectada com sucesso.",
-              });
-            } else {
-              throw new Error('Falha ao conectar Steam');
-            }
-          } catch (error) {
-            updateConnectionStatus(connection.id, 'error', false);
-            toast({
-              title: "Erro ao conectar Steam",
-              description: "Verifique suas credenciais e tente novamente.",
-              variant: "destructive",
-            });
-          }
-        } else {
-          updateConnectionStatus(connection.id, 'inactive', false);
-        }
-      }
-    } else if (connection.authUrl) {
+    if (connection.authUrl) {
       // Handle OAuth flow
       const width = 500;
       const height = 600;

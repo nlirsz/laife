@@ -9,7 +9,7 @@ import { LaifeLogo } from "@/components/ui/laife-logo";
 import { Plasma } from "@/components/ui/plasma";
 import { Mail, Lock, User, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from "react-router-dom"; // Assuming you are using react-router-dom
+import { useNavigate } from "react-router-dom";
 
 export default function Login() {
   const [isLoading, setIsLoading] = useState(false);

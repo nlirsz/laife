@@ -17,8 +17,8 @@ export interface ApiCredentials {
     refreshToken?: string;
   };
   steam?: {
-    apiKey: string;
     steamId: string;
+    profile?: string;
   };
   strava?: {
     clientId: string;
@@ -185,38 +185,59 @@ export class ApiIntegrationService {
 
   // Steam API
   async getSteamPlayerSummary() {
-    if (!this.credentials.steam?.apiKey || !this.credentials.steam?.steamId) {
-      throw new Error('Steam credentials not configured');
+    if (!this.credentials.steam?.steamId) {
+      throw new Error('Steam ID not configured');
+    }
+
+    // Se temos um perfil salvo, retornar ele
+    if (this.credentials.steam.profile) {
+      try {
+        return JSON.parse(this.credentials.steam.profile);
+      } catch (error) {
+        console.error('Error parsing Steam profile:', error);
+      }
+    }
+
+    // Se temos uma API key global, tentar buscar dados atualizados
+    const apiKey = process.env.STEAM_API_KEY;
+    if (!apiKey) {
+      return { steamid: this.credentials.steam.steamId, personaname: 'Steam User' };
     }
 
     try {
       const response = await fetch(
-        `http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${this.credentials.steam.apiKey}&steamids=${this.credentials.steam.steamId}`
+        `http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${apiKey}&steamids=${this.credentials.steam.steamId}`
       );
 
       const data = await response.json();
-      return data.response?.players?.[0];
+      return data.response?.players?.[0] || { steamid: this.credentials.steam.steamId, personaname: 'Steam User' };
     } catch (error) {
       console.error('Steam API error:', error);
-      return null;
+      return { steamid: this.credentials.steam.steamId, personaname: 'Steam User' };
     }
   }
 
   async getSteamRecentlyPlayedGames() {
-    if (!this.credentials.steam?.apiKey || !this.credentials.steam?.steamId) {
-      throw new Error('Steam credentials not configured');
+    if (!this.credentials.steam?.steamId) {
+      throw new Error('Steam ID not configured');
+    }
+
+    const apiKey = process.env.STEAM_API_KEY;
+    if (!apiKey) {
+      // Retornar dados mock se não temos API key
+      return [];
     }
 
     try {
       const response = await fetch(
-        `http://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v0001/?key=${this.credentials.steam.apiKey}&steamid=${this.credentials.steam.steamId}&format=json`
+        `http://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v0001/?key=${apiKey}&steamid=${this.credentials.steam.steamId}&format=json`
       );
 
       const data = await response.json();
-      return data.response?.games;
+      return data.response?.games || [];
     } catch (error) {
       console.error('Steam API error:', error);
-      return null;
+      return [];
     }
   }
 

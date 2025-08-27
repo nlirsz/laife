@@ -19,8 +19,8 @@ function getUserCredentials(user: any) {
       refreshToken: safeUser.spotifyRefreshToken || ''
     },
     steam: {
-      apiKey: safeUser.steamApiKey || process.env.STEAM_API_KEY || '',
-      steamId: safeUser.steamId || ''
+      steamId: safeUser.steamId || '',
+      profile: safeUser.steamProfile || ''
     },
     strava: {
       clientId: process.env.STRAVA_CLIENT_ID || '',
