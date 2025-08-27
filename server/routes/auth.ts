@@ -4,11 +4,19 @@ import { storage } from "../storage";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+// Get the correct domain based on environment
+const getBaseUrl = () => {
+  if (process.env.NODE_ENV === 'production') {
+    return 'https://life-flow-nlabz.replit.app';
+  }
+  return 'https://life-flow-nlabz.replit.app'; // Use the same URL for consistency
+};
+
 const OAUTH_CONFIGS = {
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID || '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-    redirectUri: 'https://life-flow-nlabz.replit.app/api/auth/google/callback',
+    redirectUri: `${getBaseUrl()}/api/auth/google/callback`,
     scope: [
       'https://www.googleapis.com/auth/userinfo.email',
       'https://www.googleapis.com/auth/userinfo.profile',
@@ -21,7 +29,7 @@ const OAUTH_CONFIGS = {
   spotify: {
     clientId: process.env.SPOTIFY_CLIENT_ID || '',
     clientSecret: process.env.SPOTIFY_CLIENT_SECRET || '',
-    redirectUri: 'https://life-flow-nlabz.replit.app/api/auth/spotify/callback',
+    redirectUri: `${getBaseUrl()}/api/auth/spotify/callback`,
     scope: [
       'user-read-email',
       'user-read-private',
@@ -33,7 +41,7 @@ const OAUTH_CONFIGS = {
   strava: {
     clientId: process.env.STRAVA_CLIENT_ID || '',
     clientSecret: process.env.STRAVA_CLIENT_SECRET || '',
-    redirectUri: 'https://life-flow-nlabz.replit.app/api/auth/strava/callback',
+    redirectUri: `${getBaseUrl()}/api/auth/strava/callback`,
     scope: 'read,activity:read_all'
   }
 };
@@ -50,15 +58,12 @@ export function registerAuthRoutes(app: Express) {
 
       const user = await storage.getUserByEmail(email);
       if (!user) {
-        return res.status(401).json({ error: "Email não encontrado" });
+        return res.status(401).json({ error: "Usuário não encontrado. Verifique suas credenciais." });
       }
 
-      // For demo purposes, allow any password for existing users
-      // In production, you would verify the hashed password with bcrypt
-      // const isValidPassword = await bcrypt.compare(password, user.password);
-      // if (!isValidPassword) {
-      //   return res.status(401).json({ error: "Senha incorreta" });
-      // }
+      // For now, accept any password for demo purposes
+      // TODO: Implement proper password hashing in production
+      console.log(`Login attempt for user: ${user.email}`);
 
       const token = jwt.sign(
         { userId: user.id, email: user.email },
@@ -143,9 +148,19 @@ export function registerAuthRoutes(app: Express) {
     const { code, error } = req.query;
 
     if (error) {
+      console.error('Google OAuth error:', error);
       return res.send(`
         <script>
-          window.opener?.postMessage({ error: '${error}' }, '*');
+          window.opener?.postMessage({ error: 'Acesso negado pelo Google' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    if (!code) {
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Código de autorização não recebido' }, '*');
           window.close();
         </script>
       `);
@@ -153,6 +168,8 @@ export function registerAuthRoutes(app: Express) {
 
     try {
       const config = OAUTH_CONFIGS.google;
+      console.log('Google OAuth callback - Exchanging code for tokens');
+      
       const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -166,9 +183,11 @@ export function registerAuthRoutes(app: Express) {
       });
 
       const tokens = await tokenResponse.json();
+      console.log('Token response status:', tokenResponse.status);
 
-      if (tokens.error) {
-        throw new Error(tokens.error_description);
+      if (!tokenResponse.ok || tokens.error) {
+        console.error('Token exchange failed:', tokens);
+        throw new Error(tokens.error_description || 'Token exchange failed');
       }
 
       // Buscar informações do usuário
@@ -177,12 +196,20 @@ export function registerAuthRoutes(app: Express) {
       });
 
       const userInfo = await userResponse.json();
+      console.log('User info received for:', userInfo.email);
 
-      // Salvar ou atualizar tokens do usuário
-      // Assumindo que temos o userId em sessão ou cookie
-      const userId = req.session?.userId || "demo-user-id"; // Usando ID do usuário demo
+      // Criar ou encontrar usuário
+      let user = await storage.getUserByEmail(userInfo.email);
+      if (!user) {
+        user = await storage.createUser({
+          username: userInfo.email.split('@')[0],
+          name: userInfo.name || userInfo.email,
+          email: userInfo.email
+        });
+      }
 
-      await storage.updateUserTokens(userId, {
+      // Salvar tokens
+      await storage.updateUserTokens(user.id, {
         googleAccessToken: tokens.access_token,
         googleRefreshToken: tokens.refresh_token
       });
@@ -197,7 +224,7 @@ export function registerAuthRoutes(app: Express) {
       console.error('Google OAuth error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Authentication failed' }, '*');
+          window.opener?.postMessage({ error: 'Falha na autenticação com Google' }, '*');
           window.close();
         </script>
       `);
@@ -278,14 +305,30 @@ export function registerAuthRoutes(app: Express) {
   });
 
   app.get("/api/auth/strava/callback", async (req, res) => {
-    const { code } = req.query;
+    const { code, error } = req.query;
+
+    if (error) {
+      console.error('Strava OAuth error:', error);
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Acesso negado pelo Strava' }, '*');
+          window.close();
+        </script>
+      `);
+    }
 
     if (!code) {
-      return res.status(400).json({ error: "Authorization code not provided" });
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Código de autorização não recebido do Strava' }, '*');
+          window.close();
+        </script>
+      `);
     }
 
     try {
-      const redirectUri = 'https://life-flow-nlabz.replit.app/api/auth/strava/callback';
+      const config = OAUTH_CONFIGS.strava;
+      console.log('Strava OAuth callback - Exchanging code for tokens');
 
       const tokenResponse = await fetch('https://www.strava.com/oauth/token', {
         method: 'POST',
@@ -293,27 +336,29 @@ export function registerAuthRoutes(app: Express) {
           'Content-Type': 'application/x-www-form-urlencoded'
         },
         body: new URLSearchParams({
-          client_id: process.env.STRAVA_CLIENT_ID!,
-          client_secret: process.env.STRAVA_CLIENT_SECRET!,
+          client_id: config.clientId,
+          client_secret: config.clientSecret,
           code: code as string,
           grant_type: 'authorization_code'
         })
       });
 
       const tokenData = await tokenResponse.json();
+      console.log('Strava token response status:', tokenResponse.status);
 
       if (!tokenResponse.ok) {
-        throw new Error(`Token exchange failed: ${tokenData.message}`);
+        console.error('Strava token exchange failed:', tokenData);
+        throw new Error(`Token exchange failed: ${tokenData.message || tokenData.error}`);
       }
 
-      // Store tokens
-      const userId = req.user?.id;
-      if (userId) {
-        await storage.updateUserTokens(userId, {
-          stravaAccessToken: tokenData.access_token,
-          stravaRefreshToken: tokenData.refresh_token
-        });
-      }
+      // For now, we need a logged in user to associate the tokens
+      // In a real app, you'd handle this differently
+      const demoUserId = "demo-user-id"; // This should be replaced with actual user management
+
+      await storage.updateUserTokens(demoUserId, {
+        stravaAccessToken: tokenData.access_token,
+        stravaRefreshToken: tokenData.refresh_token
+      });
 
       res.send(`
         <script>
@@ -325,7 +370,7 @@ export function registerAuthRoutes(app: Express) {
       console.error('Strava OAuth error:', error);
       res.send(`
         <script>
-          window.opener?.postMessage({ error: 'Authentication failed' }, '*');
+          window.opener?.postMessage({ error: 'Falha na autenticação com Strava' }, '*');
           window.close();
         </script>
       `);

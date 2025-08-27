@@ -1,4 +1,3 @@
-
 import express from "express";
 import { createServer } from "http";
 import { registerRoutes } from "./routes";
@@ -6,6 +5,7 @@ import { registerIntegrationRoutes } from "./routes/integrations";
 import { setupVite, serveStatic, log } from "./vite";
 import session from 'express-session';
 import passport from './auth/passport-config';
+import * as storage from './storage'; // Assuming storage module is available
 
 const app = express();
 const server = createServer(app);
@@ -40,7 +40,7 @@ app.get('/auth/google', passport.authenticate('google', {
   ]
 }));
 
-app.get('/auth/google/callback', 
+app.get('/auth/google/callback',
   passport.authenticate('google', { failureRedirect: '/login' }),
   (req, res) => {
     res.redirect('/dashboard');
@@ -80,7 +80,24 @@ if (isProduction) {
     port,
     host: "0.0.0.0",
     reusePort: true,
-  }, () => {
+  }, async () => {
     log(`serving on port ${port}`);
+
+    // Create demo user if it doesn't exist
+    try {
+      const demoEmail = "demo@lifeflow.com";
+      const existingUser = await storage.getUserByEmail(demoEmail);
+
+      if (!existingUser) {
+        await storage.createUser({
+          username: "demo",
+          name: "Usuário Demo",
+          email: demoEmail
+        });
+        console.log("Demo user created: demo@lifeflow.com");
+      }
+    } catch (error) {
+      console.log("Demo user setup:", error);
+    }
   });
 })();

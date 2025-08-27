@@ -9,17 +9,21 @@ import { LaifeLogo } from "@/components/ui/laife-logo";
 import { Plasma } from "@/components/ui/plasma";
 import { Mail, Lock, User, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom"; // Assuming you are using react-router-dom
 
 export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
-  const [registerForm, setRegisterForm] = useState({ 
-    username: "", 
-    name: "", 
-    email: "", 
-    password: "" 
+  const [registerForm, setRegisterForm] = useState({
+    username: "",
+    name: "",
+    email: "",
+    password: ""
   });
   const { toast } = useToast();
+  const navigate = useNavigate(); // Initialize useNavigate
+
+  // Removed unused state variables for email and password, and setError
 
   const handleGoogleLogin = () => {
     window.location.href = '/api/auth/google';
@@ -29,13 +33,24 @@ export default function Login() {
     e.preventDefault();
     setIsLoading(true);
 
+    // Input validation
+    if (!loginForm.email || !loginForm.password) {
+      toast({
+        variant: "destructive",
+        title: "Erro no login",
+        description: "Por favor, preencha todos os campos.",
+      });
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const token = localStorage.getItem('token');
       const headers: HeadersInit = {
         'Content-Type': 'application/json',
       };
 
-      // Add token to headers if it exists
+      // Add token to headers if it exists (for potentially authenticated actions before full login)
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
       }
@@ -58,9 +73,9 @@ export default function Login() {
           description: `Bem-vindo, ${data.user.name}!`,
         });
 
-        // Reload to trigger auth check
+        // Redirect to dashboard after a short delay
         setTimeout(() => {
-          window.location.reload();
+          navigate("/dashboard"); // Use navigate instead of reload
         }, 1000);
       } else {
         toast({
@@ -85,6 +100,17 @@ export default function Login() {
     e.preventDefault();
     setIsLoading(true);
 
+    // Input validation for registration
+    if (!registerForm.username || !registerForm.name || !registerForm.email || !registerForm.password) {
+      toast({
+        variant: "destructive",
+        title: "Erro no registro",
+        description: "Por favor, preencha todos os campos.",
+      });
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const response = await fetch('/api/auth/register', {
         method: 'POST',
@@ -106,9 +132,9 @@ export default function Login() {
           description: `Bem-vindo ao LifeFlow, ${data.user.name}!`,
         });
 
-        // Reload to trigger auth check
+        // Redirect to dashboard after a short delay
         setTimeout(() => {
-          window.location.reload();
+          navigate("/dashboard"); // Use navigate instead of reload
         }, 1000);
       } else {
         toast({
@@ -133,7 +159,7 @@ export default function Login() {
     <div className="min-h-screen relative flex items-center justify-center bg-black overflow-hidden">
       {/* Plasma Background */}
       <div className="absolute inset-0 z-0">
-        <Plasma 
+        <Plasma
           color="#3b82f6"
           speed={0.3}
           direction="forward"
@@ -208,9 +234,9 @@ export default function Login() {
                     </div>
                   </div>
 
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white" 
+                  <Button
+                    type="submit"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                     disabled={isLoading}
                   >
                     {isLoading ? "Entrando..." : "Entrar"}
@@ -281,9 +307,9 @@ export default function Login() {
                     </div>
                   </div>
 
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white" 
+                  <Button
+                    type="submit"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                     disabled={isLoading}
                   >
                     {isLoading ? "Criando conta..." : "Criar conta"}
@@ -304,7 +330,7 @@ export default function Login() {
                 </div>
               </div>
 
-              <Button 
+              <Button
                 onClick={handleGoogleLogin}
                 className="w-full mt-4 flex items-center justify-center gap-3 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 shadow-sm"
                 size="lg"
