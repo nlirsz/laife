@@ -626,6 +626,351 @@ export function registerAuthRoutes(app: Express) {
     }
   });
 
+  // Integration connection routes (different from login)
+  app.get("/api/integrations/connect/google", requireAuth, (req: AuthenticatedRequest, res) => {
+    const config = OAUTH_CONFIGS.google;
+    const state = `${req.user!.id}:google:${Date.now()}`;
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+      `client_id=${config.clientId}&` +
+      `redirect_uri=${encodeURIComponent(`${getBaseUrl()}/api/integrations/connect/google/callback`)}&` +
+      `response_type=code&` +
+      `scope=${encodeURIComponent([
+        'https://www.googleapis.com/auth/userinfo.email',
+        'https://www.googleapis.com/auth/userinfo.profile',
+        'https://www.googleapis.com/auth/fitness.activity.read',
+        'https://www.googleapis.com/auth/calendar.readonly',
+        'https://www.googleapis.com/auth/tasks.readonly',
+        'https://www.googleapis.com/auth/youtube.readonly'
+      ].join(' '))}&` +
+      `access_type=offline&` +
+      `prompt=consent&` +
+      `state=${state}`;
+
+    res.redirect(authUrl);
+  });
+
+  app.get("/api/integrations/connect/google/callback", async (req, res) => {
+    const { code, state, error } = req.query;
+
+    if (error) {
+      console.error('Google integration error:', error);
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Acesso negado pelo Google', service: 'google' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    if (!code || !state) {
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Dados de autorização inválidos', service: 'google' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    try {
+      // Extract user ID from state
+      const [userId] = (state as string).split(':');
+      
+      const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: OAUTH_CONFIGS.google.clientId,
+          client_secret: OAUTH_CONFIGS.google.clientSecret,
+          code: code as string,
+          grant_type: 'authorization_code',
+          redirect_uri: `${getBaseUrl()}/api/integrations/connect/google/callback`
+        })
+      });
+
+      const tokens = await tokenResponse.json();
+
+      if (!tokenResponse.ok || tokens.error) {
+        throw new Error(tokens.error_description || 'Token exchange failed');
+      }
+
+      // Save tokens to user account
+      await storage.updateUserTokens(userId, {
+        googleAccessToken: tokens.access_token,
+        googleRefreshToken: tokens.refresh_token
+      });
+
+      console.log(`Google integration connected for user: ${userId}`);
+
+      res.send(`
+        <script>
+          window.opener?.postMessage({ success: true, service: 'google', message: 'Google services conectados com sucesso!' }, '*');
+          window.close();
+        </script>
+      `);
+    } catch (error) {
+      console.error('Google integration error:', error);
+      res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Falha na conexão com Google services', service: 'google' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+  });
+
+  app.get("/api/integrations/connect/spotify", requireAuth, (req: AuthenticatedRequest, res) => {
+    const state = `${req.user!.id}:spotify:${Date.now()}`;
+    const scope = 'user-read-private user-read-email user-read-recently-played user-top-read playlist-read-private';
+    const redirectUri = `${getBaseUrl()}/api/integrations/connect/spotify/callback`;
+    const authUrl = `https://accounts.spotify.com/authorize?response_type=code&client_id=${process.env.SPOTIFY_CLIENT_ID}&scope=${encodeURIComponent(scope)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
+
+    res.redirect(authUrl);
+  });
+
+  app.get("/api/integrations/connect/spotify/callback", async (req, res) => {
+    const { code, state, error } = req.query;
+
+    if (error) {
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Acesso negado pelo Spotify', service: 'spotify' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    if (!code || !state) {
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Dados de autorização inválidos', service: 'spotify' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    try {
+      const [userId] = (state as string).split(':');
+      
+      const tokenResponse = await fetch('https://accounts.spotify.com/api/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': `Basic ${Buffer.from(`${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`).toString('base64')}`
+        },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code: code as string,
+          redirect_uri: `${getBaseUrl()}/api/integrations/connect/spotify/callback`
+        })
+      });
+
+      const tokenData = await tokenResponse.json();
+
+      if (!tokenResponse.ok) {
+        throw new Error(`Token exchange failed: ${tokenData.error_description}`);
+      }
+
+      await storage.updateUserTokens(userId, {
+        spotifyAccessToken: tokenData.access_token,
+        spotifyRefreshToken: tokenData.refresh_token
+      });
+
+      console.log(`Spotify integration connected for user: ${userId}`);
+
+      res.send(`
+        <script>
+          window.opener?.postMessage({ success: true, service: 'spotify', message: 'Spotify conectado com sucesso!' }, '*');
+          window.close();
+        </script>
+      `);
+    } catch (error) {
+      console.error('Spotify integration error:', error);
+      res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Falha na conexão com Spotify', service: 'spotify' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+  });
+
+  app.get("/api/integrations/connect/strava", requireAuth, (req: AuthenticatedRequest, res) => {
+    const state = `${req.user!.id}:strava:${Date.now()}`;
+    const scope = 'read,activity:read_all';
+    const redirectUri = `${getBaseUrl()}/api/integrations/connect/strava/callback`;
+    const authUrl = `https://www.strava.com/oauth/authorize?client_id=${process.env.STRAVA_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&approval_prompt=force&scope=${scope}&state=${state}`;
+
+    res.redirect(authUrl);
+  });
+
+  app.get("/api/integrations/connect/strava/callback", async (req, res) => {
+    const { code, state, error } = req.query;
+
+    if (error) {
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Acesso negado pelo Strava', service: 'strava' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    if (!code || !state) {
+      return res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Dados de autorização inválidos', service: 'strava' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+
+    try {
+      const [userId] = (state as string).split(':');
+      
+      const tokenResponse = await fetch('https://www.strava.com/oauth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: process.env.STRAVA_CLIENT_ID!,
+          client_secret: process.env.STRAVA_CLIENT_SECRET!,
+          code: code as string,
+          grant_type: 'authorization_code'
+        })
+      });
+
+      const tokenData = await tokenResponse.json();
+
+      if (!tokenResponse.ok) {
+        throw new Error(`Token exchange failed: ${tokenData.message || tokenData.error}`);
+      }
+
+      await storage.updateUserTokens(userId, {
+        stravaAccessToken: tokenData.access_token,
+        stravaRefreshToken: tokenData.refresh_token
+      });
+
+      console.log(`Strava integration connected for user: ${userId}`);
+
+      res.send(`
+        <script>
+          window.opener?.postMessage({ success: true, service: 'strava', message: 'Strava conectado com sucesso!' }, '*');
+          window.close();
+        </script>
+      `);
+    } catch (error) {
+      console.error('Strava integration error:', error);
+      res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Falha na conexão com Strava', service: 'strava' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+  });
+
+  app.get("/api/integrations/connect/steam", requireAuth, (req: AuthenticatedRequest, res) => {
+    const returnTo = `${getBaseUrl()}/api/integrations/connect/steam/callback?state=${req.user!.id}:steam:${Date.now()}`;
+    const realm = getBaseUrl();
+
+    const params = new URLSearchParams({
+      'openid.ns': 'http://specs.openid.net/auth/2.0',
+      'openid.mode': 'checkid_setup',
+      'openid.return_to': returnTo,
+      'openid.realm': realm,
+      'openid.identity': 'http://specs.openid.net/auth/2.0/identifier_select',
+      'openid.claimed_id': 'http://specs.openid.net/auth/2.0/identifier_select'
+    });
+
+    const steamLoginUrl = `https://steamcommunity.com/openid/login?${params.toString()}`;
+    res.redirect(steamLoginUrl);
+  });
+
+  app.get("/api/integrations/connect/steam/callback", async (req, res) => {
+    try {
+      const { state } = req.query;
+      const query = req.query;
+
+      if (query['openid.mode'] !== 'id_res') {
+        return res.send(`
+          <script>
+            window.opener?.postMessage({ error: 'Autenticação Steam cancelada', service: 'steam' }, '*');
+            window.close();
+          </script>
+        `);
+      }
+
+      // Extract user ID from state
+      const [userId] = (state as string).split(':');
+
+      // Verify signature with Steam
+      const verifyParams = new URLSearchParams();
+      for (const [key, value] of Object.entries(query)) {
+        if (key !== 'openid.mode' && key !== 'state') {
+          verifyParams.append(key, value as string);
+        }
+      }
+      verifyParams.append('openid.mode', 'check_authentication');
+
+      const verifyResponse = await fetch('https://steamcommunity.com/openid/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: verifyParams.toString()
+      });
+
+      const verifyText = await verifyResponse.text();
+
+      if (!verifyText.includes('is_valid:true')) {
+        throw new Error('Steam authentication verification failed');
+      }
+
+      // Extract Steam ID
+      const claimedId = query['openid.claimed_id'] as string;
+      const steamIdMatch = claimedId.match(/\/id\/(\d+)$/);
+
+      if (!steamIdMatch) {
+        throw new Error('Could not extract Steam ID');
+      }
+
+      const steamId = steamIdMatch[1];
+
+      // Fetch Steam profile if API key is available
+      let steamProfile = null;
+      if (process.env.STEAM_API_KEY) {
+        try {
+          const profileResponse = await fetch(
+            `http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${process.env.STEAM_API_KEY}&steamids=${steamId}`
+          );
+          const profileData = await profileResponse.json();
+          steamProfile = profileData.response?.players?.[0];
+        } catch (error) {
+          console.log('Could not fetch Steam profile data:', error);
+        }
+      }
+
+      await storage.updateUserTokens(userId, {
+        steamId: steamId,
+        steamProfile: steamProfile ? JSON.stringify(steamProfile) : undefined
+      });
+
+      console.log(`Steam integration connected for user: ${userId}`);
+
+      res.send(`
+        <script>
+          window.opener?.postMessage({ success: true, service: 'steam', message: 'Steam conectado com sucesso!' }, '*');
+          window.close();
+        </script>
+      `);
+    } catch (error) {
+      console.error('Steam integration error:', error);
+      res.send(`
+        <script>
+          window.opener?.postMessage({ error: 'Falha na conexão com Steam', service: 'steam' }, '*');
+          window.close();
+        </script>
+      `);
+    }
+  });
+
   // Check connection status
   app.get("/api/integrations/:service/status", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
@@ -643,6 +988,7 @@ export function registerAuthRoutes(app: Express) {
         case 'google-fit':
         case 'google-calendar':
         case 'youtube':
+        case 'google':
           connected = !!(userData.googleAccessToken && userData.googleRefreshToken);
           break;
         case 'spotify':

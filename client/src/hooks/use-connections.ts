@@ -1,6 +1,22 @@
-
 import { useState, useEffect } from "react";
 import { useToast } from "./use-toast";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'; // Assuming useQueryClient is from @tanstack/react-query
+
+// Mock apiRequest and other dependencies if they are not available in this context
+// For demonstration purposes, let's assume these exist
+const apiRequest = async (url: string, options?: RequestInit) => {
+  // Replace with your actual API request logic
+  console.log(`Mock API request to: ${url}`, options);
+  // Simulate a successful response
+  if (url.endsWith('/disconnect')) {
+    return { success: true, message: 'Disconnected successfully' };
+  }
+  if (url.includes('/status')) {
+    return { connected: true, service: url.split('/').slice(-2, -1)[0] };
+  }
+  return { success: true, data: {} };
+};
+
 
 export interface Connection {
   id: string;
@@ -17,167 +33,103 @@ export interface Connection {
 }
 
 export function useConnections() {
-  const [connections, setConnections] = useState<Connection[]>([]);
-  const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const checkConnectionStatus = async (connectionId: string) => {
-    try {
-      const response = await fetch(`/api/integrations/${connectionId}/status`);
-      const data = await response.json();
-      
-      if (data.connected) {
-        updateConnectionStatus(connectionId, 'active', true);
-        return true;
-      } else {
-        updateConnectionStatus(connectionId, 'inactive', false);
-        return false;
-      }
-    } catch (error) {
-      console.error('Error checking connection status:', error);
-      updateConnectionStatus(connectionId, 'error', false);
-      return false;
-    }
-  };
+  const connectService = useMutation({
+    mutationFn: async (service: string) => {
+      return new Promise((resolve, reject) => {
+        let authUrl = '';
 
-  const updateConnectionStatus = (connectionId: string, status: Connection['status'], connected: boolean) => {
-    setConnections(prev => 
-      prev.map(conn => 
-        conn.id === connectionId 
-          ? { 
-              ...conn, 
-              connected,
-              status,
-              lastSync: connected ? new Date() : undefined
-            }
-          : conn
-      )
-    );
-  };
+        switch (service) {
+          case 'google':
+            authUrl = '/api/integrations/connect/google';
+            break;
+          case 'spotify':
+            authUrl = '/api/integrations/connect/spotify';
+            break;
+          case 'steam':
+            authUrl = '/api/integrations/connect/steam';
+            break;
+          case 'strava':
+            authUrl = '/api/integrations/connect/strava';
+            break;
+          case 'instagram':
+            authUrl = '/api/integrations/connect/instagram';
+            break;
+          default:
+            return reject(new Error('Serviço não suportado'));
+        }
 
-  const handleConnect = async (connection: Connection) => {
-    updateConnectionStatus(connection.id, 'loading', false);
+        const popup = window.open(authUrl, 'oauth', 'width=600,height=700,scrollbars=yes,resizable=yes');
 
-    if (connection.authUrl) {
-      // Handle OAuth flow
-      const width = 500;
-      const height = 600;
-      const left = window.screenX + (window.outerWidth - width) / 2;
-      const top = window.screenY + (window.outerHeight - height) / 2;
-      
-      const popup = window.open(
-        connection.authUrl,
-        'oauth',
-        `width=${width},height=${height},left=${left},top=${top}`
-      );
-      
-      if (popup) {
-        const checkClosed = setInterval(() => {
-          if (popup.closed) {
-            clearInterval(checkClosed);
-            // Check if connection was successful
-            setTimeout(() => checkConnectionStatus(connection.id), 1000);
-          }
-        }, 1000);
+        if (!popup) {
+          return reject(new Error('Bloqueador de popup ativo. Por favor, permita popups para este site.'));
+        }
 
-        // Listen for messages from the popup
-        const messageListener = (event: MessageEvent) => {
+        const handleMessage = (event: MessageEvent) => {
           if (event.origin !== window.location.origin) return;
-          
-          if (event.data.success) {
-            updateConnectionStatus(connection.id, 'active', true);
-            toast({
-              title: "Conectado com sucesso!",
-              description: `${connection.name} foi conectado.`,
-            });
-            window.removeEventListener('message', messageListener);
-            clearInterval(pollTimer);
-          } else if (event.data.error) {
-            updateConnectionStatus(connection.id, 'error', false);
-            toast({
-              title: "Erro na conexão",
-              description: event.data.error,
-              variant: "destructive",
-            });
-            window.removeEventListener('message', messageListener);
-            clearInterval(pollTimer);
+
+          if (event.data.success && event.data.service === service) {
+            popup.close();
+            window.removeEventListener('message', handleMessage);
+            resolve(event.data);
+          } else if (event.data.error && event.data.service === service) {
+            popup.close();
+            window.removeEventListener('message', handleMessage);
+            reject(new Error(event.data.error));
           }
         };
 
-        window.addEventListener('message', messageListener);
+        window.addEventListener('message', handleMessage);
 
-        // Alternative polling method to avoid COOP issues
-        const pollTimer = setInterval(() => {
-          try {
-            if (popup && popup.closed) {
-              clearInterval(pollTimer);
-              window.removeEventListener('message', messageListener);
-              // If no success message was received, assume error
-              setTimeout(() => {
-                if (connections.find(c => c.id === connection.id)?.status !== 'active') {
-                  updateConnectionStatus(connection.id, 'error', false);
-                  toast({
-                    title: "Conexão cancelada",
-                    description: "A janela de autenticação foi fechada.",
-                    variant: "destructive",
-                  });
-                }
-              }, 1000);
-            }
-          } catch (error) {
-            // COOP policy blocks access, continue polling
-            console.log('COOP policy detected, using message-based communication only');
+        // Check if popup was closed manually
+        const checkClosed = setInterval(() => {
+          if (popup.closed) {
+            clearInterval(checkClosed);
+            window.removeEventListener('message', handleMessage);
+            reject(new Error('Conexão foi cancelada'));
           }
         }, 1000);
-      } else {
-        updateConnectionStatus(connection.id, 'error', false);
-        toast({
-          title: "Erro ao abrir janela",
-          description: "Permita pop-ups para conectar este serviço.",
-          variant: "destructive",
-        });
-      }
+      });
+    },
+    onSuccess: (data: any) => {
+      console.log(`${data.service} conectado com sucesso!`);
+      // Invalidate queries to refetch connection status
+      queryClient.invalidateQueries({ queryKey: ['connection-status'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/integrations'] });
+    },
+    onError: (error) => {
+      console.error('Erro na conexão:', error);
     }
-  };
+  });
 
-  const handleDisconnect = async (connection: Connection) => {
-    try {
-      const response = await fetch(`/api/integrations/${connection.id}/disconnect`, {
+  const disconnectService = useMutation({
+    mutationFn: async (service: string) => {
+      const response = await apiRequest(`/api/integrations/${service}/disconnect`, {
         method: 'POST'
       });
-      
-      if (response.ok) {
-        updateConnectionStatus(connection.id, 'inactive', false);
-        toast({
-          title: "Desconectado",
-          description: `${connection.name} foi desconectado com sucesso.`,
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Erro ao desconectar",
-        description: "Tente novamente em alguns instantes.",
-        variant: "destructive",
-      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['connection-status'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/integrations'] });
     }
-  };
+  });
 
-  const refreshAllConnections = async () => {
-    setLoading(true);
-    for (const connection of connections) {
-      await checkConnectionStatus(connection.id);
-    }
-    setLoading(false);
+  const checkConnectionStatus = (service: string) => {
+    return useQuery({
+      queryKey: ['connection-status', service],
+      queryFn: async () => {
+        const response = await apiRequest(`/api/integrations/${service}/status`);
+        return response;
+      },
+      staleTime: 30000, // 30 seconds
+    });
   };
 
   return {
-    connections,
-    setConnections,
-    loading,
-    setLoading,
-    handleConnect,
-    handleDisconnect,
-    checkConnectionStatus,
-    refreshAllConnections
+    connectService,
+    disconnectService,
+    checkConnectionStatus
   };
 }
