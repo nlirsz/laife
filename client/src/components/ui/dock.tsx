@@ -22,11 +22,11 @@ interface DockProps {
 export function Dock({
   items,
   className = "",
-  distance = 200,
-  panelHeight = 68,
-  baseItemSize = 50,
+  distance = 0,
+  panelHeight = 98,
+  baseItemSize = 70,
   dockHeight = 256,
-  magnification = 70,
+  magnification = 100,
 }: DockProps) {
   const [mousePosition, setMousePosition] = useState<number | null>(null);
   const dockRef = useRef<HTMLDivElement>(null);
@@ -47,7 +47,7 @@ export function Dock({
     <div className={`relative ${className}`} style={{ height: dockHeight }}>
       <div
         ref={dockRef}
-        className="absolute bottom-0 left-1/2 transform -translate-x-1/2 flex items-end gap-3 px-4 py-3 rounded-2xl bg-black/30 backdrop-blur-md border border-white/20"
+        className="absolute bottom-0 left-1/2 transform -translate-x-1/2 flex items-end gap-8 px-4 py-3 rounded-2xl bg-black/30 backdrop-blur-md border border-white/20"
         style={{ height: panelHeight }}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
