@@ -154,19 +154,29 @@ function AuthWrapper() {
   if (token && storedUser) {
     try {
       const parsedUser = JSON.parse(storedUser);
-      // Basic token validation - check if it's not expired
-      const tokenPayload = JSON.parse(atob(token.split('.')[1]));
-      const currentTime = Math.floor(Date.now() / 1000);
       
-      if (tokenPayload.exp && tokenPayload.exp > currentTime) {
-        return <AuthenticatedApp />;
+      // Basic token validation - check if it's not expired
+      if (token.split('.').length === 3) {
+        const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+        const currentTime = Math.floor(Date.now() / 1000);
+        
+        if (tokenPayload.exp && tokenPayload.exp > currentTime && tokenPayload.userId) {
+          return <AuthenticatedApp />;
+        } else {
+          // Token expired or invalid, clear storage
+          console.log('Token expired or invalid, clearing storage');
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+        }
       } else {
-        // Token expired, clear storage
+        // Invalid token format
+        console.log('Invalid token format, clearing storage');
         localStorage.removeItem('token');
         localStorage.removeItem('user');
       }
-    } catch {
+    } catch (error) {
       // Invalid data, clear storage
+      console.error('Error parsing stored data:', error);
       localStorage.removeItem('token');
       localStorage.removeItem('user');
     }

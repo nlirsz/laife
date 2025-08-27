@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { LaifeLogo } from "@/components/ui/laife-logo";
+import { Plasma } from "@/components/ui/plasma";
 import { Mail, Lock, User, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -21,7 +23,7 @@ export default function Login() {
   const { toast } = useToast();
 
   const handleGoogleLogin = () => {
-    window.location.href = '/auth/google';
+    window.location.href = '/api/auth/google';
   };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -29,20 +31,38 @@ export default function Login() {
     setIsLoading(true);
 
     try {
+      const token = localStorage.getItem('token');
+      const headers: HeadersInit = {
+        'Content-Type': 'application/json',
+      };
+      
+      // Add token to headers if it exists
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const response = await fetch('/api/auth/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
         body: JSON.stringify(loginForm),
       });
 
       const data = await response.json();
 
       if (response.ok) {
+        // Store token and user data
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
-        window.location.reload();
+        
+        toast({
+          title: "Login realizado com sucesso!",
+          description: `Bem-vindo, ${data.user.name}!`,
+        });
+        
+        // Reload to trigger auth check
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       } else {
         toast({
           variant: "destructive",
@@ -51,6 +71,7 @@ export default function Login() {
         });
       }
     } catch (error) {
+      console.error('Login error:', error);
       toast({
         variant: "destructive",
         title: "Erro no login",
@@ -77,13 +98,19 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
+        // Store token and user data
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
+        
         toast({
-          title: "Conta criada!",
-          description: "Bem-vindo ao ECOS!",
+          title: "Conta criada com sucesso!",
+          description: `Bem-vindo ao LifeFlow, ${data.user.name}!`,
         });
-        window.location.reload();
+        
+        // Reload to trigger auth check
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       } else {
         toast({
           variant: "destructive",
@@ -92,6 +119,7 @@ export default function Login() {
         });
       }
     } catch (error) {
+      console.error('Register error:', error);
       toast({
         variant: "destructive",
         title: "Erro no registro",
@@ -103,35 +131,54 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen relative flex items-center justify-center bg-black overflow-hidden">
+      {/* Plasma Background */}
+      <div className="absolute inset-0 z-0">
+        <Plasma 
+          color="#3b82f6"
+          speed={0.3}
+          direction="forward"
+          scale={1.2}
+          opacity={0.3}
+          mouseInteractive={true}
+        />
+      </div>
+      
+      {/* Overlay for better contrast */}
+      <div className="absolute inset-0 bg-black/40 z-10" />
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md px-4"
+        className="w-full max-w-md px-4 relative z-20"
       >
-        <Card className="shadow-xl">
+        <Card className="shadow-2xl bg-gray-900/90 backdrop-blur-md border-gray-700">
           <CardHeader className="text-center space-y-4">
             <div className="text-center mb-8">
               <div className="flex items-center justify-center mb-4">
                 <LaifeLogo variant="full" className="scale-125" />
               </div>
-              <p className="text-gray-400 text-lg">
+              <p className="text-gray-300 text-lg">
                 Sua plataforma pessoal de gestão de vida
               </p>
             </div>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="login" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="login">Entrar</TabsTrigger>
-                <TabsTrigger value="register">Registrar</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 bg-gray-800 border-gray-600">
+                <TabsTrigger value="login" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+                  Entrar
+                </TabsTrigger>
+                <TabsTrigger value="register" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+                  Registrar
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="login" className="space-y-4">
                 <form onSubmit={handleEmailLogin} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email" className="text-gray-200">Email</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <Input
@@ -140,14 +187,14 @@ export default function Login() {
                         placeholder="seu@email.com"
                         value={loginForm.email}
                         onChange={(e) => setLoginForm(prev => ({ ...prev, email: e.target.value }))}
-                        className="pl-10"
+                        className="pl-10 bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
                         required
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="password">Senha</Label>
+                    <Label htmlFor="password" className="text-gray-200">Senha</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <Input
@@ -156,13 +203,17 @@ export default function Login() {
                         placeholder="••••••••"
                         value={loginForm.password}
                         onChange={(e) => setLoginForm(prev => ({ ...prev, password: e.target.value }))}
-                        className="pl-10"
+                        className="pl-10 bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
                         required
                       />
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full" disabled={isLoading}>
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white" 
+                    disabled={isLoading}
+                  >
                     {isLoading ? "Entrando..." : "Entrar"}
                   </Button>
                 </form>
@@ -171,7 +222,7 @@ export default function Login() {
               <TabsContent value="register" className="space-y-4">
                 <form onSubmit={handleEmailRegister} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="register-username">Nome de usuário</Label>
+                    <Label htmlFor="register-username" className="text-gray-200">Nome de usuário</Label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <Input
@@ -180,26 +231,27 @@ export default function Login() {
                         placeholder="usuario"
                         value={registerForm.username}
                         onChange={(e) => setRegisterForm(prev => ({ ...prev, username: e.target.value }))}
-                        className="pl-10"
+                        className="pl-10 bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
                         required
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="register-name">Nome completo</Label>
+                    <Label htmlFor="register-name" className="text-gray-200">Nome completo</Label>
                     <Input
                       id="register-name"
                       type="text"
                       placeholder="Seu Nome Completo"
                       value={registerForm.name}
                       onChange={(e) => setRegisterForm(prev => ({ ...prev, name: e.target.value }))}
+                      className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
                       required
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="register-email">Email</Label>
+                    <Label htmlFor="register-email" className="text-gray-200">Email</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <Input
@@ -208,14 +260,14 @@ export default function Login() {
                         placeholder="seu@email.com"
                         value={registerForm.email}
                         onChange={(e) => setRegisterForm(prev => ({ ...prev, email: e.target.value }))}
-                        className="pl-10"
+                        className="pl-10 bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
                         required
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="register-password">Senha</Label>
+                    <Label htmlFor="register-password" className="text-gray-200">Senha</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <Input
@@ -224,13 +276,17 @@ export default function Login() {
                         placeholder="••••••••"
                         value={registerForm.password}
                         onChange={(e) => setRegisterForm(prev => ({ ...prev, password: e.target.value }))}
-                        className="pl-10"
+                        className="pl-10 bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
                         required
                       />
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full" disabled={isLoading}>
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white" 
+                    disabled={isLoading}
+                  >
                     {isLoading ? "Criando conta..." : "Criar conta"}
                   </Button>
                 </form>
@@ -240,10 +296,10 @@ export default function Login() {
             <div className="mt-6">
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
+                  <span className="w-full border-t border-gray-600" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
+                  <span className="bg-gray-900 px-2 text-gray-400">
                     Ou continue com
                   </span>
                 </div>
@@ -260,7 +316,7 @@ export default function Login() {
             </div>
 
             <div className="mt-6 text-center">
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-gray-400">
                 Ao entrar, você concorda em conectar suas contas do Google, Spotify, Steam, Strava e outras plataformas para uma experiência personalizada.
               </p>
             </div>

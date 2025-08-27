@@ -15,22 +15,31 @@ export async function requireAuth(req: AuthenticatedRequest, res: Response, next
     }
 
     // Check for JWT token
-    const token = req.headers.authorization?.replace('Bearer ', '');
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : authHeader;
+    
     if (!token) {
-      return res.status(401).json({ error: 'Authentication required' });
+      return res.status(401).json({ error: 'Token de autenticação necessário' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key") as any;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || "jwt_498384c6926bbad7fb039edb3c885b3044a3f46b4eac783afc45db10afa37735") as any;
     const user = await storage.getUserById(decoded.userId);
     
     if (!user) {
-      return res.status(401).json({ error: 'Invalid token' });
+      return res.status(401).json({ error: 'Token inválido - usuário não encontrado' });
     }
 
     req.user = user;
     next();
   } catch (error) {
-    res.status(401).json({ error: 'Invalid token' });
+    console.error('Auth middleware error:', error);
+    if (error instanceof jwt.JsonWebTokenError) {
+      return res.status(401).json({ error: 'Token inválido' });
+    }
+    if (error instanceof jwt.TokenExpiredError) {
+      return res.status(401).json({ error: 'Token expirado' });
+    }
+    res.status(401).json({ error: 'Falha na autenticação' });
   }
 }
 

@@ -57,18 +57,24 @@ export function registerAuthRoutes(app: Express) {
 
       const user = await storage.getUserByEmail(email);
       if (!user) {
-        return res.status(401).json({ error: "Credenciais inválidas" });
+        return res.status(401).json({ error: "Email não encontrado" });
       }
 
-      // For demo purposes, allow any password
-      // In production, you would verify the hashed password
+      // For demo purposes, allow any password for existing users
+      // In production, you would verify the hashed password with bcrypt
+      // const isValidPassword = await bcrypt.compare(password, user.password);
+      // if (!isValidPassword) {
+      //   return res.status(401).json({ error: "Senha incorreta" });
+      // }
+
       const token = jwt.sign(
-        { userId: user.id },
-        process.env.JWT_SECRET || "your-secret-key",
+        { userId: user.id, email: user.email },
+        process.env.JWT_SECRET || "jwt_498384c6926bbad7fb039edb3c885b3044a3f46b4eac783afc45db10afa37735",
         { expiresIn: "7d" }
       );
 
       res.json({
+        success: true,
         token,
         user: {
           id: user.id,
