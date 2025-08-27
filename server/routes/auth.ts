@@ -68,7 +68,7 @@ export function registerAuthRoutes(app: Express) {
       // For demo purposes, accept any password
       // In production, implement proper password verification
       const isValidPassword = true; // For demo - always accept
-      
+
       if (!isValidPassword) {
         return res.status(401).json({ error: "Senha incorreta" });
       }
@@ -179,7 +179,7 @@ export function registerAuthRoutes(app: Express) {
     try {
       const config = OAUTH_CONFIGS.google;
       console.log('Google OAuth callback - Exchanging code for tokens');
-      
+
       const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -279,13 +279,17 @@ export function registerAuthRoutes(app: Express) {
         throw new Error(`Token exchange failed: ${tokenData.error_description}`);
       }
 
-      // Store tokens (implement based on your user management system)
-      const userId = req.user?.id; // Assuming user is authenticated
-      if (userId) {
+      // Get user from session or create demo association
+      const userId = req.session?.userId || 'demo-user-id';
+
+      try {
         await storage.updateUserTokens(userId, {
           spotifyAccessToken: tokenData.access_token,
           spotifyRefreshToken: tokenData.refresh_token
         });
+        console.log(`Spotify tokens saved for user: ${userId}`);
+      } catch (error) {
+        console.error('Error saving Spotify tokens:', error);
       }
 
       res.send(`
@@ -391,7 +395,7 @@ export function registerAuthRoutes(app: Express) {
   app.get("/api/auth/steam", (req, res) => {
     const returnTo = `${getBaseUrl()}/api/auth/steam/callback`;
     const realm = getBaseUrl();
-    
+
     const params = new URLSearchParams({
       'openid.ns': 'http://specs.openid.net/auth/2.0',
       'openid.mode': 'checkid_setup',
@@ -408,7 +412,7 @@ export function registerAuthRoutes(app: Express) {
   app.get("/api/auth/steam/callback", async (req, res) => {
     try {
       const query = req.query;
-      
+
       // Verificar se a resposta é válida
       if (query['openid.mode'] !== 'id_res') {
         return res.send(`
@@ -435,7 +439,7 @@ export function registerAuthRoutes(app: Express) {
       });
 
       const verifyText = await verifyResponse.text();
-      
+
       if (!verifyText.includes('is_valid:true')) {
         throw new Error('Steam authentication verification failed');
       }
@@ -443,7 +447,7 @@ export function registerAuthRoutes(app: Express) {
       // Extrair Steam ID da resposta
       const claimedId = query['openid.claimed_id'] as string;
       const steamIdMatch = claimedId.match(/\/id\/(\d+)$/);
-      
+
       if (!steamIdMatch) {
         throw new Error('Could not extract Steam ID');
       }

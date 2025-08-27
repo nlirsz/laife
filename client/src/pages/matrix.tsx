@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useConnections } from '@/hooks/use-connections';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Activity, Calendar, Music, Gamepad2, Mountain, Youtube, 
   Dumbbell, Instagram, Settings, RefreshCw, CheckCircle, 
-  XCircle, Clock, AlertCircle, Loader2, ExternalLink,
+  XCircle, Clock, AlertCircle, Loader2, ExternalLink, Plus, X,
   Heart, Briefcase, DollarSign, TrendingUp
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -174,7 +173,7 @@ export default function Matrix() {
           'Authorization': `Bearer ${token}`
         }
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         return data.connected;
@@ -196,7 +195,35 @@ export default function Matrix() {
     );
   };
 
-  const handleConnect = async (integration: IntegrationConfig) => {
+  const disconnectIntegration = async (integrationId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/integrations/${integrationId}/disconnect`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        updateIntegrationStatus(integrationId, 'disconnected');
+        toast({
+          title: "✅ Desconectado com sucesso!",
+          description: "A integração foi removida da sua conta.",
+        });
+      }
+    } catch (error) {
+      console.error('Error disconnecting:', error);
+      toast({
+        title: "❌ Erro ao desconectar",
+        description: "Tente novamente em alguns instantes.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const connectIntegration = async (integration: IntegrationConfig) => {
     updateIntegrationStatus(integration.id, 'loading');
 
     if (integration.authUrl) {
@@ -204,13 +231,13 @@ export default function Matrix() {
       const height = 700;
       const left = window.screenX + (window.outerWidth - width) / 2;
       const top = window.screenY + (window.outerHeight - height) / 2;
-      
+
       const popup = window.open(
         integration.authUrl,
         'oauth',
         `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`
       );
-      
+
       if (popup) {
         const checkClosed = setInterval(() => {
           if (popup.closed) {
@@ -221,7 +248,7 @@ export default function Matrix() {
 
         const messageListener = (event: MessageEvent) => {
           if (event.origin !== window.location.origin) return;
-          
+
           if (event.data.success) {
             updateIntegrationStatus(integration.id, 'connected', new Date());
             toast({
@@ -236,7 +263,7 @@ export default function Matrix() {
               variant: "destructive",
             });
           }
-          
+
           window.removeEventListener('message', messageListener);
         };
 
@@ -249,32 +276,6 @@ export default function Matrix() {
           variant: "destructive",
         });
       }
-    }
-  };
-
-  const handleDisconnect = async (integration: IntegrationConfig) => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`/api/integrations/${integration.id}/disconnect`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (response.ok) {
-        updateIntegrationStatus(integration.id, 'disconnected');
-        toast({
-          title: "🔌 Desconectado",
-          description: `${integration.name} foi desconectado com sucesso.`,
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "❌ Erro ao desconectar",
-        description: "Tente novamente em alguns instantes.",
-        variant: "destructive",
-      });
     }
   };
 
@@ -373,7 +374,7 @@ export default function Matrix() {
                 </div>
                 <StatusBadge status={integration.status} lastSync={integration.lastSync} />
               </CardHeader>
-              
+
               <CardContent className="pt-0">
                 <div className="space-y-4">
                   {/* Features */}
@@ -398,7 +399,7 @@ export default function Matrix() {
                     {integration.status === 'connected' ? (
                       <div className="flex gap-2">
                         <Button 
-                          onClick={() => handleDisconnect(integration)}
+                          onClick={() => disconnectIntegration(integration.id)}
                           variant="outline"
                           size="sm"
                           className="flex-1 bg-red-900/20 border-red-500/20 text-red-400 hover:bg-red-900/30"
@@ -416,7 +417,7 @@ export default function Matrix() {
                       </div>
                     ) : (
                       <Button 
-                        onClick={() => handleConnect(integration)}
+                        onClick={() => connectIntegration(integration)}
                         disabled={integration.status === 'loading'}
                         className={`w-full bg-gradient-to-r ${integration.color} hover:opacity-90 text-white font-medium`}
                       >
@@ -449,7 +450,7 @@ export default function Matrix() {
               <div className="text-sm text-green-400">Conectadas</div>
             </CardContent>
           </Card>
-          
+
           <Card className="bg-gradient-to-br from-blue-900/20 to-blue-800/20 border-blue-500/20">
             <CardContent className="p-4 text-center">
               <TrendingUp className="h-8 w-8 text-blue-400 mx-auto mb-2" />
@@ -457,7 +458,7 @@ export default function Matrix() {
               <div className="text-sm text-blue-400">Disponíveis</div>
             </CardContent>
           </Card>
-          
+
           <Card className="bg-gradient-to-br from-purple-900/20 to-purple-800/20 border-purple-500/20">
             <CardContent className="p-4 text-center">
               <Heart className="h-8 w-8 text-purple-400 mx-auto mb-2" />
@@ -467,7 +468,7 @@ export default function Matrix() {
               <div className="text-sm text-purple-400">Saúde</div>
             </CardContent>
           </Card>
-          
+
           <Card className="bg-gradient-to-br from-orange-900/20 to-orange-800/20 border-orange-500/20">
             <CardContent className="p-4 text-center">
               <Clock className="h-8 w-8 text-orange-400 mx-auto mb-2" />
