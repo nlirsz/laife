@@ -15,6 +15,7 @@ import {
 import { registerInsightRoutes } from "./routes/insights";
 import { registerIntegrationRoutes } from "./routes/integrations";
 import { registerAuthRoutes } from "./routes/auth";
+import { handleDataDeletionCallback, getDataDeletionStatus } from "./routes/data-deletion";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -418,6 +419,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to like post" });
     }
   });
+
+  // Integration routes
+  app.get("/api/integrations", getIntegrations);
+  app.post("/api/integrations/connect", connectIntegration);
+
+  // Data deletion callback (required for Facebook integration)
+  app.post("/data-deletion-callback", handleDataDeletionCallback);
+  app.get("/data-deletion-status", getDataDeletionStatus);
 
   // Register integration routes
   registerInsightRoutes(app);
