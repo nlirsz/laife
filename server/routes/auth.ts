@@ -1,4 +1,3 @@
-
 import type { Express } from "express";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth";
 import { storage } from "../storage";
@@ -142,13 +141,13 @@ export function registerAuthRoutes(app: Express) {
       `scope=${encodeURIComponent(config.scope)}&` +
       `access_type=offline&` +
       `prompt=consent`;
-    
+
     res.redirect(authUrl);
   });
 
   app.get("/api/auth/google/callback", async (req, res) => {
     const { code, error } = req.query;
-    
+
     if (error) {
       return res.send(`
         <script>
@@ -173,7 +172,7 @@ export function registerAuthRoutes(app: Express) {
       });
 
       const tokens = await tokenResponse.json();
-      
+
       if (tokens.error) {
         throw new Error(tokens.error_description);
       }
@@ -182,7 +181,7 @@ export function registerAuthRoutes(app: Express) {
       const userResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${tokens.access_token}` }
       });
-      
+
       const userInfo = await userResponse.json();
 
       // Salvar ou atualizar tokens do usuário
@@ -211,57 +210,54 @@ export function registerAuthRoutes(app: Express) {
     }
   });
 
-  // Spotify OAuth
+  // Spotify OAuth  
   app.get("/api/auth/spotify", (req, res) => {
-    const config = OAUTH_CONFIGS.spotify;
-    const authUrl = `https://accounts.spotify.com/authorize?` +
-      `client_id=${config.clientId}&` +
-      `response_type=code&` +
-      `redirect_uri=${encodeURIComponent(config.redirectUri)}&` +
-      `scope=${encodeURIComponent(config.scope)}`;
-    
+    const scope = 'user-read-private user-read-email user-read-recently-played user-top-read';
+    const baseUrl = process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000';
+    const redirectUri = `${baseUrl}/api/auth/spotify/callback`;
+    const authUrl = `https://accounts.spotify.com/authorize?response_type=code&client_id=${process.env.SPOTIFY_CLIENT_ID}&scope=${encodeURIComponent(scope)}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+
     res.redirect(authUrl);
   });
 
   app.get("/api/auth/spotify/callback", async (req, res) => {
-    const { code, error } = req.query;
-    
-    if (error) {
-      return res.send(`
-        <script>
-          window.opener?.postMessage({ error: '${error}' }, '*');
-          window.close();
-        </script>
-      `);
+    const { code } = req.query;
+
+    if (!code) {
+      return res.status(400).json({ error: "Authorization code not provided" });
     }
 
     try {
-      const config = OAUTH_CONFIGS.spotify;
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000';
+      const redirectUri = `${baseUrl}/api/auth/spotify/callback`;
+
       const tokenResponse = await fetch('https://accounts.spotify.com/api/token', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
-          'Authorization': `Basic ${Buffer.from(`${config.clientId}:${config.clientSecret}`).toString('base64')}`
+          'Authorization': `Basic ${Buffer.from(`${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`).toString('base64')}`
         },
         body: new URLSearchParams({
+          grant_type: 'authorization_code',
           code: code as string,
-          redirect_uri: config.redirectUri,
-          grant_type: 'authorization_code'
+          redirect_uri: redirectUri
         })
       });
 
-      const tokens = await tokenResponse.json();
-      
-      if (tokens.error) {
-        throw new Error(tokens.error_description);
+      const tokenData = await tokenResponse.json();
+
+      if (!tokenResponse.ok) {
+        throw new Error(`Token exchange failed: ${tokenData.error_description}`);
       }
 
-      const userId = req.session?.userId || "demo-user-id";
-
-      await storage.updateUserTokens(userId, {
-        spotifyAccessToken: tokens.access_token,
-        spotifyRefreshToken: tokens.refresh_token
-      });
+      // Store tokens (implement based on your user management system)
+      const userId = req.user?.id; // Assuming user is authenticated
+      if (userId) {
+        await storage.updateUserTokens(userId, {
+          spotifyAccessToken: tokenData.access_token,
+          spotifyRefreshToken: tokenData.refresh_token
+        });
+      }
 
       res.send(`
         <script>
@@ -282,54 +278,52 @@ export function registerAuthRoutes(app: Express) {
 
   // Strava OAuth
   app.get("/api/auth/strava", (req, res) => {
-    const config = OAUTH_CONFIGS.strava;
-    const authUrl = `https://www.strava.com/oauth/authorize?` +
-      `client_id=${config.clientId}&` +
-      `response_type=code&` +
-      `redirect_uri=${encodeURIComponent(config.redirectUri)}&` +
-      `approval_prompt=force&` +
-      `scope=${config.scope}`;
-    
+    const scope = 'read,activity:read_all';
+    const baseUrl = process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000';
+    const redirectUri = `${baseUrl}/api/auth/strava/callback`;
+    const authUrl = `https://www.strava.com/oauth/authorize?client_id=${process.env.STRAVA_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&approval_prompt=force&scope=${scope}`;
+
     res.redirect(authUrl);
   });
 
   app.get("/api/auth/strava/callback", async (req, res) => {
-    const { code, error } = req.query;
-    
-    if (error) {
-      return res.send(`
-        <script>
-          window.opener?.postMessage({ error: '${error}' }, '*');
-          window.close();
-        </script>
-      `);
+    const { code } = req.query;
+
+    if (!code) {
+      return res.status(400).json({ error: "Authorization code not provided" });
     }
 
     try {
-      const config = OAUTH_CONFIGS.strava;
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000';
+      const redirectUri = `${baseUrl}/api/auth/strava/callback`;
+
       const tokenResponse = await fetch('https://www.strava.com/oauth/token', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
         body: new URLSearchParams({
-          client_id: config.clientId,
-          client_secret: config.clientSecret,
+          client_id: process.env.STRAVA_CLIENT_ID!,
+          client_secret: process.env.STRAVA_CLIENT_SECRET!,
           code: code as string,
           grant_type: 'authorization_code'
         })
       });
 
-      const tokens = await tokenResponse.json();
-      
-      if (tokens.error) {
-        throw new Error(tokens.error_description);
+      const tokenData = await tokenResponse.json();
+
+      if (!tokenResponse.ok) {
+        throw new Error(`Token exchange failed: ${tokenData.message}`);
       }
 
-      const userId = req.session?.userId || "demo-user-id";
-
-      await storage.updateUserTokens(userId, {
-        stravaAccessToken: tokens.access_token,
-        stravaRefreshToken: tokens.refresh_token
-      });
+      // Store tokens
+      const userId = req.user?.id;
+      if (userId) {
+        await storage.updateUserTokens(userId, {
+          stravaAccessToken: tokenData.access_token,
+          stravaRefreshToken: tokenData.refresh_token
+        });
+      }
 
       res.send(`
         <script>
@@ -352,7 +346,7 @@ export function registerAuthRoutes(app: Express) {
   app.post("/api/integrations/steam/configure", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const { steamId, apiKey } = req.body;
-      
+
       if (!steamId || !apiKey) {
         return res.status(400).json({ error: "Steam ID and API Key are required" });
       }
@@ -376,7 +370,7 @@ export function registerAuthRoutes(app: Express) {
       const userId = req.user!.id;
 
       const userData = await storage.getUser(userId);
-      
+
       if (!userData) {
         return res.status(404).json({ error: "User not found" });
       }

@@ -42,7 +42,7 @@ export class ApiIntegrationService {
     const oauth2Client = new google.auth.OAuth2(
       this.credentials.google.clientId,
       this.credentials.google.clientSecret,
-      'http://localhost:5000/auth/google/callback'
+      process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}/api/auth/google/callback` : 'http://localhost:5000/api/auth/google/callback'
     );
 
     oauth2Client.setCredentials({

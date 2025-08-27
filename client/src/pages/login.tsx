@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,7 +34,7 @@ export default function Login() {
       const headers: HeadersInit = {
         'Content-Type': 'application/json',
       };
-      
+
       // Add token to headers if it exists
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -53,12 +52,12 @@ export default function Login() {
         // Store token and user data
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
-        
+
         toast({
           title: "Login realizado com sucesso!",
           description: `Bem-vindo, ${data.user.name}!`,
         });
-        
+
         // Reload to trigger auth check
         setTimeout(() => {
           window.location.reload();
@@ -101,12 +100,12 @@ export default function Login() {
         // Store token and user data
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
-        
+
         toast({
           title: "Conta criada com sucesso!",
           description: `Bem-vindo ao LifeFlow, ${data.user.name}!`,
         });
-        
+
         // Reload to trigger auth check
         setTimeout(() => {
           window.location.reload();
@@ -143,7 +142,7 @@ export default function Login() {
           mouseInteractive={true}
         />
       </div>
-      
+
       {/* Overlay for better contrast */}
       <div className="absolute inset-0 bg-black/40 z-10" />
 

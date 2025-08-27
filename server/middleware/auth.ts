@@ -11,6 +11,7 @@ export async function requireAuth(req: AuthenticatedRequest, res: Response, next
   try {
     // Check for session-based auth (Passport)
     if (req.isAuthenticated && req.isAuthenticated()) {
+      console.log('User authenticated via session:', req.user);
       return next();
     }
 
@@ -19,16 +20,20 @@ export async function requireAuth(req: AuthenticatedRequest, res: Response, next
     const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : authHeader;
     
     if (!token) {
+      console.log('No token provided in request');
       return res.status(401).json({ error: 'Token de autenticação necessário' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "jwt_498384c6926bbad7fb039edb3c885b3044a3f46b4eac783afc45db10afa37735") as any;
+    const jwtSecret = process.env.JWT_SECRET || "jwt_498384c6926bbad7fb039edb3c885b3044a3f46b4eac783afc45db10afa37735";
+    const decoded = jwt.verify(token, jwtSecret) as any;
     const user = await storage.getUserById(decoded.userId);
     
     if (!user) {
+      console.log('User not found for token:', decoded.userId);
       return res.status(401).json({ error: 'Token inválido - usuário não encontrado' });
     }
 
+    console.log('User authenticated via JWT:', user.id);
     req.user = user;
     next();
   } catch (error) {
