@@ -45,19 +45,19 @@ export function useConnections() {
           case 'google-fit':
           case 'google-calendar':
           case 'youtube':
-            authUrl = '/api/integrations/connect/google';
+            authUrl = '/api/auth/google';
             break;
           case 'spotify':
-            authUrl = '/api/integrations/connect/spotify';
+            authUrl = '/api/auth/spotify';
             break;
           case 'steam':
-            authUrl = '/api/integrations/connect/steam';
+            authUrl = '/api/auth/steam';
             break;
           case 'strava':
-            authUrl = '/api/integrations/connect/strava';
+            authUrl = '/api/auth/strava';
             break;
           case 'instagram':
-            authUrl = '/api/integrations/connect/instagram';
+            authUrl = '/api/auth/instagram';
             break;
           default:
             return reject(new Error('Serviço não suportado'));

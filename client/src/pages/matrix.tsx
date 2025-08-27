@@ -35,7 +35,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Dumbbell,
     category: 'health',
     features: ['Passos diários', 'Calorias queimadas', 'Distância percorrida', 'Frequência cardíaca'],
-    authUrl: '/api/integrations/connect/google',
+    authUrl: '/api/auth/google',
     color: 'from-red-500 to-red-600',
     status: 'disconnected'
   },
@@ -46,7 +46,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Calendar,
     category: 'productivity',
     features: ['Eventos próximos', 'Lembretes', 'Análise de tempo', 'Sincronização automática'],
-    authUrl: '/api/integrations/connect/google',
+    authUrl: '/api/auth/google',
     color: 'from-blue-500 to-blue-600',
     status: 'disconnected'
   },
@@ -57,7 +57,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Music,
     category: 'entertainment',
     features: ['Músicas mais tocadas', 'Tempo de escuta', 'Humor musical', 'Playlists'],
-    authUrl: '/api/integrations/connect/spotify',
+    authUrl: '/api/auth/spotify',
     color: 'from-green-500 to-green-600',
     status: 'disconnected'
   },
@@ -68,7 +68,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Youtube,
     category: 'entertainment',
     features: ['Tempo assistido', 'Categorias preferidas', 'Produtividade', 'Histórico'],
-    authUrl: '/api/integrations/connect/google',
+    authUrl: '/api/auth/google',
     color: 'from-red-500 to-red-700',
     status: 'disconnected'
   },
@@ -79,7 +79,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Gamepad2,
     category: 'entertainment',
     features: ['Perfil público', 'Jogos recentes', 'Conquistas', 'Estatísticas'],
-    authUrl: '/api/integrations/connect/steam',
+    authUrl: '/api/auth/steam',
     color: 'from-blue-800 to-blue-900',
     status: 'disconnected'
   },
@@ -90,7 +90,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Mountain,
     category: 'health',
     features: ['Atividades recentes', 'Performance', 'Rotas', 'Comunidade'],
-    authUrl: '/api/integrations/connect/strava',
+    authUrl: '/api/auth/strava',
     color: 'from-orange-500 to-orange-600',
     status: 'disconnected'
   },
@@ -101,7 +101,7 @@ const INTEGRATION_CONFIGS: IntegrationConfig[] = [
     icon: Instagram,
     category: 'social',
     features: ['Posts recentes', 'Stories', 'Insights', 'Engagement'],
-    authUrl: '/api/integrations/connect/instagram',
+    authUrl: '/api/auth/instagram',
     color: 'from-pink-500 to-purple-600',
     status: 'disconnected'
   }
