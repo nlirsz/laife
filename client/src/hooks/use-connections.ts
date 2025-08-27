@@ -90,6 +90,8 @@ export function useConnections() {
               title: "Conectado com sucesso!",
               description: `${connection.name} foi conectado.`,
             });
+            window.removeEventListener('message', messageListener);
+            clearInterval(pollTimer);
           } else if (event.data.error) {
             updateConnectionStatus(connection.id, 'error', false);
             toast({
@@ -97,12 +99,36 @@ export function useConnections() {
               description: event.data.error,
               variant: "destructive",
             });
+            window.removeEventListener('message', messageListener);
+            clearInterval(pollTimer);
           }
-          
-          window.removeEventListener('message', messageListener);
         };
 
         window.addEventListener('message', messageListener);
+
+        // Alternative polling method to avoid COOP issues
+        const pollTimer = setInterval(() => {
+          try {
+            if (popup && popup.closed) {
+              clearInterval(pollTimer);
+              window.removeEventListener('message', messageListener);
+              // If no success message was received, assume error
+              setTimeout(() => {
+                if (connections.find(c => c.id === connection.id)?.status !== 'active') {
+                  updateConnectionStatus(connection.id, 'error', false);
+                  toast({
+                    title: "Conexão cancelada",
+                    description: "A janela de autenticação foi fechada.",
+                    variant: "destructive",
+                  });
+                }
+              }, 1000);
+            }
+          } catch (error) {
+            // COOP policy blocks access, continue polling
+            console.log('COOP policy detected, using message-based communication only');
+          }
+        }, 1000);
       } else {
         updateConnectionStatus(connection.id, 'error', false);
         toast({

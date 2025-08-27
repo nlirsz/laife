@@ -8,6 +8,14 @@ import passport from './auth/passport-config';
 import * as storage from './storage'; // Assuming storage module is available
 
 const app = express();
+
+// Security headers for OAuth compatibility
+app.use((req, res, next) => {
+  // Allow same-origin popup communication
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+  next();
+});
 const server = createServer(app);
 
 app.use(express.json());
