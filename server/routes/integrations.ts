@@ -50,20 +50,13 @@ export function registerIntegrationRoutes(app: Express) {
   });
 
   // Google Calendar
-  app.get("/api/integrations/google/calendar", async (req, res) => {
+  app.get("/api/integrations/google/calendar", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      // TODO: Implement Google Calendar integration
-      const calendarData = [
-        { 
-          summary: "Team Meeting", 
-          start: { dateTime: new Date().toISOString() } 
-        },
-        { 
-          summary: "Project Review", 
-          start: { dateTime: new Date(Date.now() + 86400000).toISOString() } 
-        }
-      ];
-      res.json(calendarData);
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
+      const auth = await apiService.getGoogleAuth();
+      const events = await apiService.getCalendarEvents(auth, 10);
+      res.json(events || []);
     } catch (error) {
       console.error('Calendar integration error:', error);
       res.status(500).json({ error: "Failed to fetch calendar events" });
@@ -125,37 +118,24 @@ export function registerIntegrationRoutes(app: Express) {
   });
 
   // Spotify
-  app.get("/api/integrations/spotify/profile", async (req, res) => {
+  app.get("/api/integrations/spotify/profile", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      // TODO: Implement Spotify integration
-      const spotifyData = { recentTracks: [], topArtists: [] };
-      res.json(spotifyData);
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
+      const profile = await apiService.getSpotifyProfile();
+      res.json(profile || { recentTracks: [], topArtists: [] });
     } catch (error) {
       console.error('Spotify integration error:', error);
       res.status(500).json({ error: "Failed to fetch Spotify profile" });
     }
   });
 
-  app.get("/api/integrations/spotify/recently-played", async (req, res) => {
+  app.get("/api/integrations/spotify/recently-played", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      // TODO: Implement Spotify integration
-      const spotifyData = {
-        items: [
-          {
-            track: {
-              name: "Blinding Lights",
-              artists: [{ name: "The Weeknd" }]
-            }
-          },
-          {
-            track: {
-              name: "Watermelon Sugar", 
-              artists: [{ name: "Harry Styles" }]
-            }
-          }
-        ]
-      };
-      res.json(spotifyData);
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
+      const recentlyPlayed = await apiService.getSpotifyRecentlyPlayed();
+      res.json(recentlyPlayed || { items: [] });
     } catch (error) {
       console.error('Spotify integration error:', error);
       res.status(500).json({ error: "Failed to fetch recently played tracks" });
@@ -163,35 +143,24 @@ export function registerIntegrationRoutes(app: Express) {
   });
 
   // Steam
-  app.get("/api/integrations/steam/profile", async (req, res) => {
+  app.get("/api/integrations/steam/profile", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      // TODO: Implement Steam integration
-      const steamData = { recentGames: [], achievements: [] };
-      res.json(steamData);
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
+      const profile = await apiService.getSteamPlayerSummary();
+      res.json(profile || { recentGames: [], achievements: [] });
     } catch (error) {
       console.error('Steam integration error:', error);
       res.status(500).json({ error: "Failed to fetch Steam profile" });
     }
   });
 
-  app.get("/api/integrations/steam/recent-games", async (req, res) => {
+  app.get("/api/integrations/steam/recent-games", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      // TODO: Implement Steam integration
-      const steamData = [
-        { 
-          name: "Counter-Strike 2", 
-          appid: 730,
-          playtime_2weeks: 420,
-          playtime_forever: 15000
-        },
-        { 
-          name: "Cyberpunk 2077", 
-          appid: 1091500,
-          playtime_2weeks: 180,
-          playtime_forever: 8500
-        }
-      ];
-      res.json(steamData);
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
+      const recentGames = await apiService.getSteamRecentlyPlayedGames();
+      res.json(recentGames || []);
     } catch (error) {
       console.error('Steam integration error:', error);
       res.status(500).json({ error: "Failed to fetch recent games" });
@@ -199,37 +168,24 @@ export function registerIntegrationRoutes(app: Express) {
   });
 
   // Strava
-  app.get("/api/integrations/strava/activities", async (req, res) => {
+  app.get("/api/integrations/strava/activities", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      // TODO: Implement Strava integration
-      const stravaData = [
-        { 
-          name: "Morning Run", 
-          type: "Run", 
-          distance: 5000,
-          moving_time: 1800,
-          start_date: new Date().toISOString()
-        },
-        { 
-          name: "Bike Ride", 
-          type: "Ride", 
-          distance: 15000,
-          moving_time: 3600,
-          start_date: new Date(Date.now() - 86400000).toISOString()
-        }
-      ];
-      res.json(stravaData);
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
+      const activities = await apiService.getStravaActivities();
+      res.json(activities || []);
     } catch (error) {
       console.error('Strava integration error:', error);
       res.status(500).json({ error: "Failed to fetch Strava activities" });
     }
   });
 
-  app.get("/api/integrations/strava/athlete", async (req, res) => {
+  app.get("/api/integrations/strava/athlete", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      // TODO: Implement Strava integration
-      const stravaData = { recentActivities: [], stats: {} };
-      res.json(stravaData);
+      const userCredentials = getUserCredentials(req.user);
+      const apiService = new ApiIntegrationService(userCredentials);
+      const athlete = await apiService.getStravaAthlete();
+      res.json(athlete || { recentActivities: [], stats: {} });
     } catch (error) {
       console.error('Strava integration error:', error);
       res.status(500).json({ error: "Failed to fetch Strava athlete data" });
