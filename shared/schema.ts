@@ -55,6 +55,7 @@ export const journalEntries = pgTable("journal_entries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).notNull(),
   content: text("content").notNull(),
+  imageUrl: text("image_url"),
   mood: text("mood"),
   tags: text("tags").array(),
   isPrivate: boolean("is_private").default(true),
